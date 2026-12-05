@@ -8,7 +8,6 @@ import Sessions from '../components/Sessions.astro';
 ---
 <Base title="Calendar" description="Weekly sessions with Ma Shakti Devpriya, course batches and the annual Swara Yoga retreat." ogImage="/og/default.jpg">
   <PageIntro
-    sanskrit="काल"
     eyebrow="Weekly sessions and dates"
     title="Calendar"
     lede="Weekly sessions with Ma Shakti Devpriya, course batches and the annual retreat."
@@ -18,7 +17,6 @@ import Sessions from '../components/Sessions.astro';
     <div class="container">
       <Sessions headingLevel="h2">
         <div class="empty">
-          <span class="empty-dev" lang="sa" aria-hidden="true">काल</span>
           <div>
             <h2>Dates will be announced here</h2>
             <p>Weekly sessions with Ma Shakti Devpriya, course batches and the annual retreat will be listed on this page. The free course, <em>Meet your Swara</em>, can be started at any time.</p>
@@ -43,15 +41,12 @@ import Sessions from '../components/Sessions.astro';
   .date .y { font: 400 12px/1.2 var(--font-ui); color: var(--muted); }
   .kind { margin: 0 0 4px; font: 500 11px/1 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-text); }
   .info h2 { font-size: 22px; margin: 0; }
-  .empty { display: grid; grid-template-columns: 180px 1fr; gap: 32px; align-items: center; background: var(--stone-2); border: 1px solid var(--rule); border-radius: 16px; padding: clamp(24px, 4vw, 40px); max-width: 900px; }
-  .empty-dev { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--gold-line); font: 400 54px/1 var(--font-sanskrit); color: var(--gold-text); background: var(--stone); }
+  .empty { display: grid; align-items: center; background: var(--stone-2); border: 1px solid var(--rule); border-radius: 16px; padding: clamp(24px, 4vw, 40px); max-width: 900px; }
   .empty h2 { font-size: clamp(24px, 3vw, 30px); }
   .empty p { color: var(--muted); }
   .follow { margin: 20px 0 10px; font-size: 15px; }
   @media (max-width: 640px) {
     .events li { grid-template-columns: 72px 1fr; }
     .events .btn { grid-column: 1 / -1; }
-    .empty { grid-template-columns: 1fr; }
-    .empty-dev { width: 110px; }
   }
 </style>

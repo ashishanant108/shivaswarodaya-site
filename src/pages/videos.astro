@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { u } from '../lib/url';
+import SeriesButtons from '../components/SeriesButtons.astro';
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import { social, swarodayaSeries as series } from '../data/site';
@@ -11,7 +12,6 @@ const placeholders = Math.max(0, 6 - videos.length);
 ---
 <Base title="Videos" description="Short introductions to Swara Yoga and the Shiva Swarodaya by Ma Shakti Devpriya." ogImage="/og/default.jpg">
   <PageIntro
-    sanskrit="दर्शन"
     eyebrow="Watch"
     title="Videos"
     lede="Short introductions to Swara Yoga and the Shiva Swarodaya by Ma Shakti Devpriya."
@@ -21,7 +21,7 @@ const placeholders = Math.max(0, 6 - videos.length);
     <div class="container">
       <article class="series">
         <a class="series-thumb" href={series.english} target="_blank" rel="noopener" aria-label="Complete Shiva Swarodaya, English playlist (opens YouTube in a new tab)">
-          <span class="series-dev" lang="sa" aria-hidden="true">शिवस्वरोदय</span>
+          <span class="series-dev" aria-hidden="true">Shiva Swarodaya</span>
           <span class="series-sub" aria-hidden="true">Complete series · Ma Shakti Devpriya</span>
           <span class="play" aria-hidden="true"></span>
         </a>
@@ -29,10 +29,7 @@ const placeholders = Math.max(0, 6 - videos.length);
           <p class="eyebrow">Video series</p>
           <h2>The complete Shiva Swarodaya</h2>
           <p>Ma Shakti Devpriya goes through the Shiva Swarodaya verse by verse, explaining what the text says and how it is understood in the tradition.</p>
-          <div class="btn-row">
-            <a class="btn btn-primary" href={series.english} target="_blank" rel="noopener">Watch in English</a>
-            <a class="btn btn-ghost" href={series.hindi || series.hindiChannel} target="_blank" rel="noopener">{series.hindi ? 'Watch in Hindi' : 'Hindi (on YouTube)'}</a>
-          </div>
+          <SeriesButtons />
         </div>
       </article>
     </div>
@@ -54,7 +51,6 @@ const placeholders = Math.max(0, 6 - videos.length);
         {Array.from({ length: placeholders }).map((_, i) => (
           <li class="video soon">
             <div class="thumb">
-              <span class="soon-dev" lang="sa" aria-hidden="true">स्वर</span>
               <span class="play" aria-hidden="true"></span>
             </div>
             <h2>Coming soon</h2>
@@ -77,7 +73,7 @@ const placeholders = Math.max(0, 6 - videos.length);
   .series { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: center; padding-bottom: clamp(32px, 4vw, 48px); border-bottom: 1px solid var(--rule); }
   .series-thumb { position: relative; display: grid; place-items: center; align-content: center; gap: 10px; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; text-decoration: none; background: radial-gradient(ellipse at 50% 115%, #5A1414 0%, #2A0709 55%, #000 100%); }
   .series-thumb::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #9D7636, #F2D9A0, #9D7636); }
-  .series-dev { font: 400 clamp(34px, 5vw, 58px)/1.1 var(--font-sanskrit); color: var(--gold-light); }
+  .series-dev { font: 400 clamp(30px, 4.4vw, 50px)/1.1 var(--font-display); color: var(--gold-light); }
   .series-sub { font: 500 12px/1 var(--font-ui); letter-spacing: .16em; text-transform: uppercase; color: #CDB488; }
   .series-thumb .play { position: absolute; right: 18px; bottom: 18px; width: 48px; height: 48px; }
   .series-thumb .play::before { left: 19px; top: 14px; border-left-width: 14px; border-top-width: 9px; border-bottom-width: 9px; }
@@ -93,7 +89,6 @@ const placeholders = Math.max(0, 6 - videos.length);
   .play { position: relative; width: 56px; height: 56px; border-radius: 50%; background: rgba(0, 0, 0, .55); border: 1px solid rgba(226, 198, 142, .7); }
   .play::before { content: ''; position: absolute; left: 22px; top: 18px; border-left: 16px solid var(--gold-light); border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
   a.thumb:hover .play { background: var(--kumkum); }
-  .soon .soon-dev { position: absolute; font: 400 64px/1 var(--font-sanskrit); color: rgba(226, 198, 142, .18); }
   .soon .play { opacity: .6; }
   .soon h2 { color: var(--muted); }
   .subscribe { margin-top: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; border-top: 1px solid var(--rule); padding-top: 28px; }

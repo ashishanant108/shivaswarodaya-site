@@ -1,0 +1,29 @@
+---
+/** A book cover: the image from public/images/books/, or a designed placeholder until the cover exists. */
+import { u } from '../lib/url';
+interface Props { book: { title: string; author: string; cover: string; status?: string }; size?: 'md' | 'lg' }
+const { book, size = 'md' } = Astro.props;
+---
+{book.cover
+  ? <img class:list={['cover', size]} src={u(`/images/books/${book.cover}`)} alt={`Cover of ${book.title}`} width="240" height="360" loading="lazy" decoding="async" />
+  : (
+    <div class:list={['cover', 'placeholder', size]} role="img" aria-label={`${book.title} by ${book.author}${book.status ? `, ${book.status.toLowerCase()}` : ''}`}>
+      <img src={u('/images/logo-160.webp')} alt="" width="64" height="64" />
+      <span class="t">{book.title}</span>
+      <span class="a">{book.author}</span>
+      {book.status && <span class="s">{book.status}</span>}
+    </div>
+  )}
+
+<style>
+  .cover { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px 10px 10px 4px; box-shadow: 0 14px 28px -14px rgba(43, 29, 26, .55), inset 4px 0 0 rgba(0, 0, 0, .12); background: var(--stone-2); }
+  .placeholder { position: relative; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 18px; text-align: center; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 115%, #6A1A1E 0%, #3B0A0E 58%, #1C0507 100%); }
+  .placeholder::before, .placeholder::after { content: ''; position: absolute; left: 10%; right: 10%; height: 1px; background: linear-gradient(90deg, transparent, #E2C68E, transparent); }
+  .placeholder::before { top: 9%; } .placeholder::after { bottom: 9%; }
+  .placeholder img { width: 30%; height: auto; }
+  .t { font: 400 clamp(20px, 2.4vw, 28px)/1.1 var(--font-display); color: #F0D9A8; }
+  .lg .t { font-size: clamp(24px, 3vw, 34px); }
+  .a { font: 400 12px/1.4 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: #E6D3AE; }
+  .s { margin-top: 4px; font: 500 11px/1 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: #3B0A0E; background: #E2C68E; border-radius: 999px; padding: 6px 10px; }
+</style>

@@ -4,37 +4,36 @@ import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import { formEndpoint } from '../../data/site';
 
-// Draft outline for Ma's review. Each day: one short video + one simple observation.
+// Draft outline for Ma's review. Day 0 arrives by email on registration, then one lesson a day for seven days.
 const days = [
+  { n: 0, title: 'Welcome', text: 'Sent the moment you register: what the course is, how the days will run, and how to keep the daily tracker.', practice: 'Watch the introduction and keep your tracker ready.' },
   { n: 1, title: 'The breath you already have', text: 'Sit comfortably and watch the breath without changing it. Before anything else, we learn simply to notice.', practice: 'Five minutes of quiet observation, morning and evening.' },
   { n: 2, title: 'Which side is flowing?', text: 'Most of the time one nostril flows more freely than the other. Learn two gentle ways to tell which one it is.', practice: 'Check your flow three times during the day.' },
   { n: 3, title: 'Ida and Pingala', text: 'The lunar and the solar flow, and what the Shiva Swarodaya says about each.', practice: 'Note how you feel when each side is flowing.' },
-  { n: 4, title: 'The rhythm of your day', text: 'The text describes the flow changing through the day. Begin your daily tracker and compare it with your own day.', practice: 'Record your flow in the tracker through one day.' },
+  { n: 4, title: 'The rhythm of your day', text: 'The text describes the flow changing through the day. Compare it with your own day using the tracker.', practice: 'Record your flow in the tracker through one day.' },
   { n: 5, title: 'When both flow: Sushumna', text: 'The moments when the breath flows evenly through both nostrils, and why the tradition connects them with meditation.', practice: 'Sit quietly when you notice both sides flowing.' },
   { n: 6, title: 'A first look at the tattvas', text: 'An introduction to the five elements that the text describes within each flow. Understanding only, no technique.', practice: 'Read back through your tracker with this in mind.' },
-  { n: 7, title: 'Swara in daily life', text: 'Bringing a quiet awareness of the breath into ordinary moments: waking, eating, beginning a task.', practice: 'Choose three moments each day to check your Swara.' },
-  { n: 8, title: 'Resting in the breath', text: 'A guided meditation with Ma Shakti Devpriya, and how the study continues from here.', practice: 'The guided meditation, once a day.' },
+  { n: 7, title: 'Resting in the breath', text: 'A guided meditation with Ma Shakti Devpriya, bringing quiet awareness of the breath into daily life, and how the study continues.', practice: 'The guided meditation, once a day.' },
 ];
 
 const faqs = [
   { q: 'Do I need any experience of yoga?', a: 'No. The course starts from the very beginning. If you already practise yoga or pranayama, you will find that Swara Yoga looks at the breath in a different way.' },
-  { q: 'Is it really free?', a: 'Yes. There is nothing to pay and no card is needed. You register with your name and email address, and the daily lessons arrive by email.' },
+  { q: 'Is it really free?', a: 'Yes. There is nothing to pay and no card is needed. You register with your name, email address and city, and the lessons arrive by email.' },
   { q: 'How much time does it take?', a: 'About ten minutes a day: a short video and a few minutes of quiet practice.' },
   { q: 'Are the practices safe?', a: 'The course uses only observation of your natural breath. There is no breath holding and no forceful breathing. If you have a respiratory or other health condition, check with your doctor before starting any new practice.' },
-  { q: 'What happens after the eight days?', a: 'If you would like to continue, the online foundation course takes the study further in a structured way. There is no obligation.' },
+  { q: 'What happens after the seven days?', a: 'If you would like to continue, the online foundation course takes the study further in a structured way. There is no obligation.' },
 ];
 ---
 <Base
   ogImage="/og/meet-your-swara.jpg"
-  ogImageAlt="Meet your Swara, a free eight-day course"
-  title="Meet your Swara · free 8-day course"
-  description="A free, pre-recorded eight-day introduction to Swara Yoga with Ma Shakti Devpriya. Learn to observe your own breath as the Shiva Swarodaya describes."
+  ogImageAlt="Meet your Swara, a free seven-day course"
+  title="Meet your Swara · free 7-day course"
+  description="A free, pre-recorded seven-day introduction to Swara Yoga with Ma Shakti Devpriya. Learn to observe your own breath as the Shiva Swarodaya describes."
 >
   <PageIntro
-    sanskrit="स्वर"
-    eyebrow="Free course · 8 days · 10 minutes a day"
+    eyebrow="Free course · 7 days · 10 minutes a day"
     title="Meet your Swara"
-    lede="Eight short lessons with Ma Shakti Devpriya, to begin observing your own breath in the way the Shiva Swarodaya describes."
+    lede="Seven days of short lessons with Ma Shakti Devpriya, plus a welcome session, to begin observing your own breath in the way the Shiva Swarodaya describes."
   />
 
   <article class="article">
@@ -42,16 +41,16 @@ const faqs = [
       <div class="container intro">
         <div class="prose">
           <p>At any moment, your breath is flowing a little more through one nostril than the other. Most people never notice. Swara Yoga begins right here, with this simple, very ordinary fact.</p>
-          <p>In eight days you will learn to notice which side is flowing, understand what the tradition says about each flow, and begin to see how this rhythm moves through your own day. Nothing needs to be forced. The course is about attention.</p>
+          <p>In seven days you will learn to notice which side is flowing, understand what the tradition says about each flow, and begin to see how this rhythm moves through your own day. Nothing needs to be forced. The course is about attention.</p>
           <div class="btn-row">
             <a class="btn btn-primary" href="#join">Join the free course</a>
             <a class="btn btn-ghost" href={u('/about')}>What is Swara Yoga?</a>
           </div>
         </div>
         <dl class="facts">
-          <div><dt>Length</dt><dd>8 days</dd></div>
+          <div><dt>Length</dt><dd>7 days, 8 sessions</dd></div>
           <div><dt>Each day</dt><dd>About 10 minutes</dd></div>
-          <div><dt>Format</dt><dd>Pre-recorded video, a link by email each day</dd></div>
+          <div><dt>Format</dt><dd>Pre-recorded video, a link by email each morning</dd></div>
           <div><dt>Includes</dt><dd>Daily tracker, guided meditation</dd></div>
           <div><dt>Level</dt><dd>Beginner friendly</dd></div>
           <div><dt>Teacher</dt><dd>Ma Shakti Devpriya</dd></div>
@@ -62,7 +61,7 @@ const faqs = [
 
     <section class="section alt">
       <div class="container">
-        <p class="eyebrow">The eight days</p>
+        <p class="eyebrow">Day 0 and the seven days</p>
         <h2>What you will learn</h2>
         <ol class="days">
           {days.map((d) => (
@@ -102,35 +101,26 @@ const faqs = [
         <div class="prose">
           <p class="eyebrow">Join</p>
           <h2>Register for the free course</h2>
-          <p>Registration takes a minute. A welcome email arrives straight away, and then each morning an email with the link to that day’s lesson, for eight days.</p>
+          <p>Registration takes a minute. The welcome session (Day 0) arrives by email straight away, and then each morning an email with the link to that day’s lesson, for seven days.</p>
           <p class="small-print">Your details are kept in our own student register and used only for the course and occasional news. Our email service, Brevo, receives only your first name and email address. You can unsubscribe at any time.</p>
         </div>
         <form class="signup" id="signup-form" data-endpoint={formEndpoint} novalidate>
           <input type="hidden" name="form" value="register" />
           <div class="field">
-            <label for="su-name">First name</label>
-            <input id="su-name" name="firstname" type="text" autocomplete="given-name" required />
+            <label for="su-name">Your name</label>
+            <input id="su-name" name="name" type="text" autocomplete="name" required />
           </div>
           <div class="field">
             <label for="su-email">Email address</label>
             <input id="su-email" name="email" type="email" autocomplete="email" required />
           </div>
           <div class="field">
-            <label for="su-country">Country</label>
-            <input id="su-country" name="country" type="text" autocomplete="country-name" required />
+            <label for="su-city">City</label>
+            <input id="su-city" name="city" type="text" autocomplete="address-level2" required />
           </div>
           <div class="field">
             <label for="su-wa">WhatsApp number <span class="opt">(optional)</span></label>
             <input id="su-wa" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 …" />
-          </div>
-          <div class="field">
-            <label for="su-exp">Your experience of yoga</label>
-            <select id="su-exp" name="experience">
-              <option>New to yoga</option>
-              <option>Some yoga or meditation</option>
-              <option>Regular practice</option>
-              <option>Yoga teacher</option>
-            </select>
           </div>
           <label class="consent">
             <input id="su-consent" name="consent" type="checkbox" value="yes" required />
@@ -169,7 +159,7 @@ const faqs = [
     e.preventDefault();
     const bad = Array.from(form.querySelectorAll<HTMLInputElement>('[required]')).find((el) => (el.type === 'checkbox' ? !el.checked : !el.value.trim() || !el.checkValidity()));
     if (bad) {
-      say(bad.type === 'checkbox' ? 'Please tick the box to agree to receive the course emails.' : 'Please fill in your first name, a valid email address and your country.');
+      say(bad.type === 'checkbox' ? 'Please tick the box to agree to receive the course emails.' : 'Please fill in your name, a valid email address and your city.');
       bad.focus();
       return;
     }
@@ -181,7 +171,7 @@ const faqs = [
       const data = new URLSearchParams(new FormData(form) as any); data.set('page', location.pathname);
       await fetch(url, { method: 'POST', mode: 'no-cors', body: data });
       form.reset();
-      say('Thank you. The welcome email is on its way. If it has not arrived in a few minutes, please look in your spam or promotions folder.');
+      say('Thank you. Your Day 0 welcome email is on its way. If it has not arrived in a few minutes, please look in your spam or promotions folder.');
     } catch {
       say('Sorry, that did not go through. Please check your connection and try again.');
     } finally { if (button) button.disabled = false; }

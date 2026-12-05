@@ -23,6 +23,8 @@ interface Props {
   ogImage?: string;
   ogImageAlt?: string;
   ogType?: 'website' | 'article';
+  /** keep this page out of search engines (private lesson pages) */
+  noindex?: boolean;
 }
 const {
   title,
@@ -31,6 +33,7 @@ const {
   ogImage = '/og/default.jpg',
   ogImageAlt = 'Shiva Swarodaya · Swara Yoga with Ma Shakti Devpriya',
   ogType = 'website',
+  noindex = false,
 } = Astro.props;
 const ogImageUrl = new URL(u(ogImage), Astro.site);
 const fullTitle = title === 'Home' ? 'Shiva Swarodaya · Swara Yoga with Ma Shakti Devpriya' : `${title} · Shiva Swarodaya`;
@@ -44,7 +47,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {import.meta.env.PUBLIC_NOINDEX === 'true' && <meta name="robots" content="noindex, nofollow" />}
+    {(noindex || import.meta.env.PUBLIC_NOINDEX === 'true') && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href={u('/favicon.ico')} sizes="32x32" />
     <link rel="icon" type="image/png" sizes="96x96" href={u('/favicon.png')} />
     <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />

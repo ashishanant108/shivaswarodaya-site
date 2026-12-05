@@ -1,12 +1,12 @@
 ---
 import { u } from '../lib/url';
+import SeriesButtons from '../components/SeriesButtons.astro';
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import { swarodayaSeries as series } from '../data/site';
 ---
 <Base title="Ma Shakti Devpriya" description="Ma Shakti Devpriya teaches Swara Yoga and Tantra in the Sri Vidya Krama tradition. Co-founder of The Shakti Multiversity." ogImage="/og/home.jpg" ogImageAlt="Ma Shakti Devpriya">
   <PageIntro
-    sanskrit="श्री गुरु"
     eyebrow="The teacher"
     title="Ma Shakti Devpriya"
     lede="Known to her students as Ma Shakti or Guruma, she teaches Swara Yoga as it is received in her tradition: carefully, in stages, and from teacher to student."
@@ -29,9 +29,7 @@ import { swarodayaSeries as series } from '../data/site';
       <p>Swara Yoga is central to her teaching, together with the Panchamahabhutas (the five great elements), traditional symbolism (Prachya Prateek Vigyaan) and mandalas. She is the author of <em>Tattva Shakti Vigyaan: Tantra for Modern Man</em>.</p>
       <p>Her students include yoga teachers, doctors, business leaders and homemakers.</p>
       <p>She has taught the Shiva Swarodaya verse by verse in a complete video series, in English and Hindi.</p>
-      <div class="btn-row">
-        <a class="btn btn-ghost" href={series.english} target="_blank" rel="noopener">Watch the series on YouTube</a>
-      </div>
+      <SeriesButtons />
     </div>
   </section>
 
@@ -39,7 +37,7 @@ import { swarodayaSeries as series } from '../data/site';
     <div class="container prose">
       <p class="eyebrow">Learning with Ma</p>
       <h2>Begin with your own breath</h2>
-      <p>The free eight-day course, Meet your Swara, is the first step. From there the study continues online in the foundation course, and in person in Sadhana &amp; Practice and the annual retreat.</p>
+      <p>The free seven-day course, Meet your Swara, is the first step. From there the study continues in the foundation course and the monthly practice sessions, and for practitioners in the annual retreat.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href={u('/courses/meet-your-swara')}>Begin “Meet your Swara”</a>
         <a class="btn btn-ghost" href={u('/courses')}>All courses</a>

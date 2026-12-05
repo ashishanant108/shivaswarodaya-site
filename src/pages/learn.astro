@@ -1,0 +1,88 @@
+---
+/**
+ * Private lesson page for Meet your Swara. The daily email links here as
+ * /learn/?d=<day>&t=<student code>. The page asks the student register (Google
+ * Apps Script) for that day's lesson; the same request ticks the day as opened.
+ * The video, message and practice for each day are edited in the "Lessons" tab
+ * of the Google Sheet, not here. Hidden from search engines.
+ */
+import { u } from '../lib/url';
+import Base from '../layouts/Base.astro';
+import { formEndpoint } from '../data/site';
+---
+<Base title="Meet your Swara · lesson" description="A lesson from the free course Meet your Swara." noindex>
+  <section class="page-intro band lesson-intro">
+    <div class="container prose">
+      <p class="eyebrow" id="ls-eyebrow">Meet your Swara</p>
+      <h1 id="ls-title">Your lesson</h1>
+      <p class="lede" id="ls-hello" hidden></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container lesson" id="lesson" data-endpoint={formEndpoint}>
+      <div class="video" id="ls-video" hidden></div>
+      <div class="prose">
+        <p id="ls-message" class="msg">Loading the lesson…</p>
+        <div id="ls-practice-box" class="callout" hidden>
+          <h2>Practice</h2>
+          <p id="ls-practice"></p>
+        </div>
+        <p class="note">Practise only with your natural breath: no holding, no forcing. If you have a health condition, follow your doctor’s advice.</p>
+        <div class="btn-row">
+          <a class="btn btn-ghost" href={u('/resources')}>Daily Swara tracker</a>
+          <a class="btn btn-ghost" href={u('/contact?topic=Meet%20your%20Swara%20(free%20course)#contact-form')}>Ask a question</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const box = document.getElementById('lesson') as HTMLElement;
+  const q = new URLSearchParams(location.search);
+  const day = Math.max(0, Math.min(7, parseInt(q.get('d') || '0', 10) || 0));
+  const code = (q.get('t') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const ytId = (url: string) => {
+    const m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);
+    return m ? m[1] : '';
+  };
+  $('ls-eyebrow').textContent = `Meet your Swara · Day ${day}`;
+  const fail = (t: string) => { $('ls-message').textContent = t; };
+  const url = box.dataset.endpoint;
+  if (!url) fail('Preview only: lessons will appear here once the course is connected.');
+  else {
+    fetch(`${url}?lesson=${day}&t=${encodeURIComponent(code)}`)
+      .then((r) => r.json())
+      .then((L) => {
+        if (!L || !L.ok) return fail('This lesson is not available yet. Please try again later.');
+        $('ls-title').textContent = L.subject.replace(/^Meet your Swara\s*·\s*/, '') || `Day ${day}`;
+        if (L.name) { const h = $('ls-hello'); h.textContent = `Namaste ${L.name}.`; h.hidden = false; }
+        $('ls-message').textContent = L.message || '';
+        const id = ytId(L.video || '');
+        if (id) {
+          const v = $('ls-video');
+          const f = document.createElement('iframe');
+          f.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1`;
+          f.title = `Meet your Swara, Day ${day}`;
+          f.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+          f.allowFullscreen = true; f.loading = 'lazy';
+          v.appendChild(f); v.hidden = false;
+        }
+        if (L.practice) { $('ls-practice').textContent = L.practice; $('ls-practice-box').hidden = false; }
+      })
+      .catch(() => fail('The lesson could not be loaded. Please check your connection and reload the page.'));
+  }
+</script>
+
+<style>
+  .lesson-intro { padding-block: clamp(32px, 5vw, 56px); border-bottom: 1px solid var(--gold); }
+  .lesson { display: grid; gap: 28px; }
+  .video { position: relative; aspect-ratio: 16 / 9; width: 100%; max-width: 960px; border-radius: 14px; overflow: hidden; background: #000; }
+  .video :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .msg { font-size: 18px; white-space: pre-line; }
+  .callout h2 { font-size: 22px; margin-bottom: 6px; }
+  .callout p { white-space: pre-line; margin: 0; }
+  .note { font: 400 14px/1.5 var(--font-ui); color: var(--muted); margin-top: 20px; }
+</style>

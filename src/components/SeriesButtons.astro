@@ -1,0 +1,25 @@
+---
+/** "English" and "Hindi" buttons for the Complete Shiva Swarodaya series, each with the YouTube icon. */
+import { siYoutube } from 'simple-icons';
+import { swarodayaSeries as series } from '../data/site';
+interface Props { small?: boolean }
+const { small = false } = Astro.props;
+const items = [
+  { label: 'English', href: series.english, cls: 'btn-primary' },
+  { label: 'Hindi', href: series.hindi || series.hindiChannel, cls: 'btn-ghost' },
+];
+---
+<div class="btn-row yt-row">
+  {items.map((i) => (
+    <a class:list={['btn', i.cls, { 'btn-sm': small }]} href={i.href} target="_blank" rel="noopener">
+      <svg class="yt" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={siYoutube.path} fill="#FF0000" /><path d="M9.6 15.6V8.4L15.8 12z" fill="#FFFFFF" /></svg>
+      <span>{i.label}<span class="sr-only"> (Shiva Swarodaya series on YouTube, opens in a new tab)</span></span>
+    </a>
+  ))}
+</div>
+
+<style>
+  .yt { flex: none; }
+  .yt-row .btn { gap: 10px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

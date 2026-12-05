@@ -1,167 +1,332 @@
 /**
- * Shiva Swarodaya · registrations and contact messages
- * ------------------------------------------------------
+ * Shiva Swarodaya · student register, course emails and attendance
+ * ----------------------------------------------------------------
  * Lives inside the Google Sheet "Shiva Swarodaya · Students" (Extensions → Apps Script),
- * owned by the swarodayashiva@gmail.com account. The website sends each form here.
+ * owned by the swarodayashiva@gmail.com account. The website's forms send here.
  *
- *  - Meet your Swara registration → new row in the "Registrations" tab, then the
- *    student's email and first name only are added to the Brevo list, which starts
- *    the welcome email and the 8 daily emails.
- *  - Contact form → new row in the "Messages" tab, and a notification email to you.
- *  - Brevo unsubscribe webhook → marks the student "Unsubscribed" and adds the email and date
- *    to the "Unsubscribed" tab, so the team can always see who has opted out.
- *  - dailyCleanup() (run once a day by a trigger) applies the retention rules in the
- *    Privacy policy: unsubscribed rows deleted after 30 days (the email + date stay in the
- *    "Unsubscribed" tab), registrations deleted 5 years after the last activity, messages after 3 years.
+ * Tabs (created automatically when first needed):
+ *   Meet your Swara    one row per student of the free course (Day 0 … Day 7 columns = lesson opened)
+ *   Lessons            the 8 lessons: subject, a short message and the YouTube link for each day (edit freely)
+ *   Foundation course  registrations for the paid foundation course (payment and attendance columns)
+ *   Practice sessions  enrolment requests for the monthly practice sessions, with the eligibility check
+ *   Book codes         optional: one code per printed copy of Swara Vigyaan, for automatic eligibility
+ *   Attendance         a log line every time a student opens a lesson page from an email
+ *   Messages           contact-form messages
+ *   Unsubscribed       email and date only, for everyone who opted out (kept so they are never emailed again)
+ *
+ * How Meet your Swara runs:
+ *   registration → Day 0 email straight away → sendDailyLessons() each morning sends Day 1 … Day 7.
+ *   Each email links to the private lesson page on the website with the student's code (?t=…);
+ *   when the page opens it tells this script, which ticks that day in the student's row.
  *
  * Script properties (Project Settings → Script properties):
- *   BREVO_API_KEY   your Brevo API key (never put it in the website code)
- *   BREVO_LIST_ID   the number of the Brevo list "Meet your Swara"
- *   NOTIFY_EMAIL    where contact-form notifications go, e.g. swarodayashiva@gmail.com
- *   HOOK_TOKEN      any long random text; also used in the Brevo webhook URL
+ *   SENDER_EMAIL   the address emails come from. Now: swarodayashiva@gmail.com. Later: e.g. namaste@shivaswarodaya.com
+ *   SENDER_NAME    e.g. "Ma Shakti Devpriya · Shiva Swarodaya"
+ *   SEND_VIA       "gmail" (default; up to about 100 emails a day) or "brevo" (300 a day free; needs BREVO_API_KEY
+ *                  and SENDER_EMAIL verified in Brevo; use this once the domain address exists)
+ *   BREVO_API_KEY  only when SEND_VIA is "brevo"
+ *   SITE_URL       the website address, e.g. https://shivaswarodaya.com (lesson pages live at SITE_URL/learn/)
+ *   NOTIFY_EMAIL   where notifications go (new messages, enrolments to check), e.g. swarodayashiva@gmail.com
+ *
+ * Run once from the editor after pasting: setup()  (creates the tabs and schedules the daily jobs).
  */
 
-const REG_HEADERS = ['Registered (IST)', 'First name', 'Email', 'Country', 'WhatsApp', 'Experience',
-  'Consent given', 'Consent text version', 'Page', 'Sent to Brevo', 'Status', 'Status updated'];
-const MSG_HEADERS = ['Received (IST)', 'Name', 'Email', 'Topic', 'Message', 'Replied'];
-const UNSUB_HEADERS = ['Email', 'Unsubscribed on (IST)'];
+const TZ = 'Asia/Kolkata';
+const CONSENT_VERSION = '2026-11-23';
 const KEEP = { unsubscribedDays: 30, registrationYears: 5, messageYears: 3 };   // Privacy policy, section 7
-const CONSENT_VERSION = '2026-10-07';
+const DAYS = 8;                                                                // Day 0 … Day 7
 
+const H = {
+  mys: ['Registered (IST)', 'Name', 'Email', 'City', 'WhatsApp', 'Consent', 'Consent version', 'Code',
+        'Status', 'Status updated', 'Last day sent', 'Day 0', 'Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'],
+  lessons: ['Day', 'Subject', 'Message', 'YouTube link', 'Practice'],
+  foundation: ['Registered (IST)', 'Name', 'Email', 'City', 'WhatsApp', 'Consent', 'Consent version', 'Code',
+               'Status', 'Status updated', 'Payment', 'Amount (₹)', 'Payment reference', 'Batch', 'Session 1', 'Session 2', 'Completed'],
+  practice: ['Requested (IST)', 'Name', 'Email', 'City', 'WhatsApp', 'Consent', 'Consent version', 'Code',
+             'Status', 'Status updated', 'Eligible through', 'Book code / order no.', 'Eligibility', 'Batch',
+             'Member from', 'Paid until', 'Months attended'],
+  codes: ['Code', 'Used by', 'Used on (IST)'],
+  attendance: ['Time (IST)', 'Email', 'Programme', 'Session'],
+  messages: ['Received (IST)', 'Name', 'Email', 'Topic', 'Message', 'Replied'],
+  unsub: ['Email', 'Unsubscribed on (IST)'],
+};
+const TAB = { mys: 'Meet your Swara', lessons: 'Lessons', foundation: 'Foundation course', practice: 'Practice sessions',
+              codes: 'Book codes', attendance: 'Attendance', messages: 'Messages', unsub: 'Unsubscribed' };
+const COL = { email: 3, code: 8, status: 9, statusAt: 10, lastSent: 11, day0: 12 };          // shared by the student tabs
+
+// ---------------------------------------------------------------- web entry points
 function doPost(e) {
   const p = (e && e.parameter) || {};
   try {
-    // Brevo webhook: https://…/exec?hook=brevo&token=HOOK_TOKEN
-    if (p.hook === 'brevo') return brevoHook_(e, p);
-    if (p.website) return json_({ ok: true });            // honeypot filled in: a bot
+    if (p.website) return json_({ ok: true });                                   // honeypot filled in: a bot
     if (p.form === 'contact') return contact_(p);
-    return register_(p);
-  } catch (err) {
-    console.error(err);
-    return json_({ ok: false });
-  }
+    if (p.form === 'foundation') return enrol_('foundation', p);
+    if (p.form === 'practice') return enrol_('practice', p);
+    return enrol_('mys', p);
+  } catch (err) { console.error(err); return json_({ ok: false }); }
 }
 
-function register_(p) {
-  const email = clean_(p.email).toLowerCase();
-  const first = clean_(p.firstname);
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !first || p.consent !== 'yes') return json_({ ok: false });
-
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+/** GET ?lesson=3&t=CODE  → lesson details for the website's lesson page, and ticks attendance.
+ *  GET ?unsub=CODE         → unsubscribes and shows a short confirmation page. */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
   try {
-    const sh = sheet_('Registrations', REG_HEADERS);
-    const existing = findRow_(sh, 3, email);
-    const row = existing || sh.getLastRow() + 1;
-    const prev = existing ? sh.getRange(row, 1, 1, REG_HEADERS.length).getValues()[0] : [];
-    const keep = (v, i) => v || prev[i] || '';            // a repeat sign-up keeps details given earlier
-    const values = [now_(), first, email, keep(clean_(p.country), 3), keep(clean_(p.whatsapp), 4), keep(clean_(p.experience), 5),
-      'Yes', CONSENT_VERSION, clean_(p.page), '', 'Registered', now_()];
-    sh.getRange(row, 1, 1, values.length).setValues([values]);
+    if (p.unsub) return unsubscribePage_(p.unsub);
+    if (p.lesson !== undefined) return json_(lesson_(Number(p.lesson), p.t || ''));
+  } catch (err) { console.error(err); }
+  return json_({ ok: false });
+}
 
-    // Registering again is fresh consent: a new record starts, the opt-out record is cleared.
-    const un = sheet_('Unsubscribed', UNSUB_HEADERS); const u = findRow_(un, 1, email); if (u) un.deleteRow(u);
-
-    const sent = toBrevo_(email, first);
-    sh.getRange(row, 10).setValue(sent ? 'Yes' : 'Failed: retry');
-    return json_({ ok: true });
+// ---------------------------------------------------------------- registrations
+function enrol_(kind, p) {
+  const email = clean_(p.email).toLowerCase();
+  const name = clean_(p.name || p.firstname);
+  if (!isEmail_(email) || !name || p.consent !== 'yes') return json_({ ok: false });
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let row, code, sh, isNew;
+  try {
+    sh = sheet_(TAB[kind], H[kind]);
+    const existing = findRow_(sh, COL.email, email);
+    row = existing || sh.getLastRow() + 1; isNew = !existing;
+    const prev = existing ? sh.getRange(row, 1, 1, H[kind].length).getValues()[0] : [];
+    const keep = (v, i) => v || prev[i] || '';                                    // repeat sign-up keeps earlier details
+    code = prev[COL.code - 1] || newCode_();
+    const status = kind === 'mys' ? 'Active' : (kind === 'foundation' ? 'Registered' : 'Requested');
+    const base = [now_(), name, email, keep(clean_(p.city), 3), keep(clean_(p.whatsapp), 4), 'Yes', CONSENT_VERSION, code, status, now_()];
+    if (kind === 'mys') {
+      sh.getRange(row, 1, 1, base.length + 1).setValues([base.concat(['-'])]);
+      if (!isNew) sh.getRange(row, COL.day0, 1, DAYS).clearContent();             // a fresh start
+    } else if (kind === 'foundation') {
+      sh.getRange(row, 1, 1, base.length + 2).setValues([base.concat([prev[10] === 'Paid' ? 'Paid' : 'Pending', 1500])]);
+    } else {
+      const elig = eligibility_(email, clean_(p.basis), clean_(p.bookref));
+      sh.getRange(row, 1, 1, base.length + 3).setValues([base.concat([clean_(p.basis), clean_(p.bookref), elig])]);
+    }
+    const un = sheet_(TAB.unsub, H.unsub); const u = findRow_(un, 1, email); if (u) un.deleteRow(u);   // fresh consent
   } finally { lock.releaseLock(); }
+
+  if (kind === 'mys') {
+    if (sendLesson_(sh, row, 0)) sh.getRange(row, COL.lastSent).setValue(0);
+  } else {
+    const r = sh.getRange(row, 1, 1, H[kind].length).getValues()[0];
+    sendAck_(kind, r);
+  }
+  return json_({ ok: true });
+}
+
+/** Practice sessions: who is eligible. */
+function eligibility_(email, basis, ref) {
+  const f = sheet_(TAB.foundation, H.foundation); const fr = findRow_(f, COL.email, email);
+  if (fr) {
+    const v = f.getRange(fr, 1, 1, H.foundation.length).getValues()[0];
+    if (v[16] === 'Yes') return 'Eligible: completed the foundation course';
+    if (v[10] === 'Paid') return 'To check: foundation course paid, not yet marked completed';
+  }
+  if (ref) {
+    const c = sheet_(TAB.codes, H.codes); const cr = findRow_(c, 1, ref.toLowerCase());
+    if (cr) {
+      const used = c.getRange(cr, 2).getValue();
+      if (!used || String(used).toLowerCase() === email) { c.getRange(cr, 2, 1, 2).setValues([[email, now_()]]); return 'Eligible: book code'; }
+      return 'To check: book code already used by another email';
+    }
+    return 'To check: book order number or code ' + ref;
+  }
+  return basis ? 'To check: no foundation record and no book code' : 'To check';
 }
 
 function contact_(p) {
   const email = clean_(p.email);
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !clean_(p.message)) return json_({ ok: false });
-  const sh = sheet_('Messages', MSG_HEADERS);
-  sh.appendRow([now_(), clean_(p.name), email, clean_(p.topic), clean_(p.message, 5000), '']);
-  const to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
-  if (to) MailApp.sendEmail({ to, replyTo: email, subject: 'Website message: ' + clean_(p.topic),
-    body: clean_(p.name) + ' <' + email + '> wrote:\n\n' + clean_(p.message, 5000) + '\n\n(Saved in the Messages tab of the Students sheet.)' });
+  if (!isEmail_(email) || !clean_(p.message)) return json_({ ok: false });
+  sheet_(TAB.messages, H.messages).appendRow([now_(), clean_(p.name), email, clean_(p.topic), clean_(p.message, 5000), '']);
+  notify_('Website message: ' + clean_(p.topic), clean_(p.name) + ' <' + email + '> wrote:\n\n' + clean_(p.message, 5000) + '\n\n(Saved in the Messages tab.)', email);
   return json_({ ok: true });
 }
 
-/** Adds or updates the contact in Brevo with email and first name only. */
-function toBrevo_(email, first) {
-  const props = PropertiesService.getScriptProperties();
-  const key = props.getProperty('BREVO_API_KEY'); const list = Number(props.getProperty('BREVO_LIST_ID'));
-  if (!key || !list) return false;
-  const res = UrlFetchApp.fetch('https://api.brevo.com/v3/contacts', {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    headers: { 'api-key': key, accept: 'application/json' },
-    payload: JSON.stringify({ email, attributes: { FIRSTNAME: first }, listIds: [list], updateEnabled: true, emailBlacklisted: false }),
-  });
-  const code = res.getResponseCode();
-  if (code >= 300) console.error('Brevo ' + code + ': ' + res.getContentText());
-  return code < 300;
-}
-
-/** Brevo webhook, event "unsubscribed": marks the row and logs email + date in the "Unsubscribed" tab. */
-function brevoHook_(e, p) {
-  const token = PropertiesService.getScriptProperties().getProperty('HOOK_TOKEN');
-  if (!token || p.token !== token) return json_({ ok: false });
-  const body = JSON.parse((e.postData && e.postData.contents) || '{}');
-  const events = Array.isArray(body) ? body : [body];
-  const reg = sheet_('Registrations', REG_HEADERS);
-  const un = sheet_('Unsubscribed', UNSUB_HEADERS);
-  events.forEach((ev) => {
-    if (!ev || !ev.email || !/unsub/i.test(ev.event || '')) return;
-    const email = String(ev.email).toLowerCase();
-    const row = findRow_(reg, 3, email);
-    if (row) reg.getRange(row, 11, 1, 2).setValues([['Unsubscribed', now_()]]);
-    const u = findRow_(un, 1, email);
-    if (u) un.getRange(u, 2).setValue(now_()); else un.appendRow([email, now_()]);
-  });
-  return json_({ ok: true });
-}
-
-/**
- * Retention rules from the Privacy policy (section 7). Runs daily once
- * setupDailyCleanup() has been run one time from the editor.
- */
-function dailyCleanup() {
-  const now = Date.now(), day = 864e5;
-  const reg = sheet_('Registrations', REG_HEADERS);
-  const rows = reg.getDataRange().getValues();
-  for (let i = rows.length - 1; i >= 1; i--) {
-    const status = String(rows[i][10]);
-    const statusAt = parse_(rows[i][11]) || parse_(rows[i][0]);
-    const lastActivity = Math.max(parse_(rows[i][0]) || 0, statusAt || 0);
-    const goneUnsub = status === 'Unsubscribed' && statusAt && now - statusAt > KEEP.unsubscribedDays * day;
-    const tooOld = lastActivity && now - lastActivity > KEEP.registrationYears * 365.25 * day;
-    if (goneUnsub || tooOld) {
-      if (tooOld && status !== 'Unsubscribed') deleteFromBrevo_(rows[i][2]);
-      reg.deleteRow(i + 1);
+// ---------------------------------------------------------------- lessons and attendance
+function lesson_(day, code) {
+  const L = lessons_()[day];
+  if (!L) return { ok: false };
+  let name = '';
+  if (code) {
+    const sh = sheet_(TAB.mys, H.mys); const row = findRow_(sh, COL.code, String(code).toLowerCase());
+    if (row) {
+      const v = sh.getRange(row, 1, 1, H.mys.length).getValues()[0];
+      name = String(v[1]).split(' ')[0];
+      const cell = sh.getRange(row, COL.day0 + day);
+      if (!cell.getValue()) cell.setValue(now_());                                // first opening of that day
+      sheet_(TAB.attendance, H.attendance).appendRow([now_(), v[2], 'Meet your Swara', 'Day ' + day]);
     }
   }
-  const msg = sheet_('Messages', MSG_HEADERS);
-  const m = msg.getDataRange().getValues();
-  for (let i = m.length - 1; i >= 1; i--) {
-    const at = parse_(m[i][0]);
-    if (at && now - at > KEEP.messageYears * 365.25 * day) msg.deleteRow(i + 1);
+  return { ok: true, day, subject: L.subject, message: L.message, video: L.video, practice: L.practice, name };
+}
+
+function lessons_() {
+  const sh = sheet_(TAB.lessons, H.lessons);
+  const out = {};
+  sh.getDataRange().getValues().slice(1).forEach((r) => {
+    if (r[0] === '' || r[0] === null) return;
+    out[Number(r[0])] = { subject: String(r[1]), message: String(r[2]), video: String(r[3]), practice: String(r[4]) };
+  });
+  return out;
+}
+
+/** Runs every morning: sends each active student the next day's lesson. */
+function sendDailyLessons() {
+  const sh = sheet_(TAB.mys, H.mys);
+  const rows = sh.getDataRange().getValues();
+  const today = dayNo_(Date.now());
+  let sent = 0;
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (r[COL.status - 1] !== 'Active') continue;
+    const start = dayNo_(parse_(r[0]));
+    const due = Math.min(today - start, DAYS - 1);
+    const last = r[COL.lastSent - 1] === '-' || r[COL.lastSent - 1] === '' ? -1 : Number(r[COL.lastSent - 1]);
+    if (due <= last) continue;
+    const next = last + 1;                                                        // one lesson a day, never two
+    if (!sendLesson_(sh, i + 1, next)) continue;
+    sh.getRange(i + 1, COL.lastSent).setValue(next);
+    if (next === DAYS - 1) sh.getRange(i + 1, COL.status, 1, 2).setValues([['Completed', now_()]]);
+    if (++sent >= dailyLimit_()) break;                                           // stay inside the sending quota
   }
 }
 
-/** Run once by hand: schedules dailyCleanup() every night around 3 am. */
-function setupDailyCleanup() {
-  ScriptApp.getProjectTriggers().filter((t) => t.getHandlerFunction() === 'dailyCleanup').forEach((t) => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('dailyCleanup').timeBased().everyDays(1).atHour(3).inTimezone('Asia/Kolkata').create();
+function sendLesson_(sh, row, day) {
+  const v = sh.getRange(row, 1, 1, H.mys.length).getValues()[0];
+  const L = lessons_()[day]; if (!L) return false;
+  const first = String(v[1]).split(' ')[0];
+  const link = site_() + '/learn/?d=' + day + '&t=' + v[COL.code - 1];
+  const unsub = ScriptApp.getService().getUrl() + '?unsub=' + v[COL.code - 1];
+  const label = day === 0 ? 'Begin here' : 'Open Day ' + day;
+  const html = emailHtml_(first, L.message, label, link, unsub);
+  const text = 'Namaste ' + first + ',\n\n' + L.message + '\n\n' + label + ': ' + link + '\n\nWith blessings,\nMa Shakti Devpriya · Shiva Swarodaya\n\nUnsubscribe: ' + unsub;
+  return send_(v[2], first, L.subject, html, text);
 }
 
-function deleteFromBrevo_(email) {
-  const key = PropertiesService.getScriptProperties().getProperty('BREVO_API_KEY');
-  if (!key || !email) return;
-  UrlFetchApp.fetch('https://api.brevo.com/v3/contacts/' + encodeURIComponent(email) + '?identifierType=email_id',
-    { method: 'delete', headers: { 'api-key': key }, muteHttpExceptions: true });
-}
-
-/** Run by hand from the editor: re-sends rows marked "Failed: retry" to Brevo. */
-function retryFailed() {
-  const sh = sheet_('Registrations', REG_HEADERS);
-  const data = sh.getDataRange().getValues();
-  for (let i = 1; i < data.length; i++) {
-    if (String(data[i][9]).indexOf('Failed') === 0 && toBrevo_(data[i][2], data[i][1])) sh.getRange(i + 1, 10).setValue('Yes');
+function sendAck_(kind, r) {
+  const first = String(r[1]).split(' ')[0];
+  const unsub = ScriptApp.getService().getUrl() + '?unsub=' + r[COL.code - 1];
+  let subject, msg;
+  if (kind === 'foundation') {
+    subject = 'Foundation course: we have your registration';
+    msg = 'Thank you for registering for the Swara Yoga foundation course (two sessions of two hours, ₹1,500). We will write to you with the payment link and the session dates.';
+  } else {
+    const elig = String(r[12]);
+    subject = 'Practice sessions: we have your request';
+    msg = elig.indexOf('Eligible') === 0
+      ? 'Thank you for your request to join the monthly practice sessions. You are eligible, and we will write to you with the batch dates and the payment link.'
+      : 'Thank you for your request to join the monthly practice sessions. We will check your eligibility (the foundation course or the Swara Vigyaan book) and write to you within a few days.';
+    if (elig.indexOf('To check') === 0) notify_('Practice sessions: eligibility to check', r[1] + ' <' + r[2] + '>: ' + elig);
   }
+  send_(r[2], first, subject, emailHtml_(first, msg, '', '', unsub), 'Namaste ' + first + ',\n\n' + msg + '\n\nWith blessings,\nShiva Swarodaya\n\nUnsubscribe: ' + unsub);
 }
 
-// ---------- helpers ----------
+function emailHtml_(first, message, label, link, unsub) {
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const para = esc(message).split(/\n\s*\n/).map((x) => '<p style="margin:0 0 16px">' + x.replace(/\n/g, '<br>') + '</p>').join('');
+  const btn = link ? '<p style="margin:24px 0"><a href="' + link + '" style="background:#5C0F14;color:#F6F0E4;padding:12px 24px;border-radius:999px;text-decoration:none;font-family:Arial,sans-serif">' + esc(label) + '</a></p>' : '';
+  return '<div style="max-width:560px;margin:0 auto;font:16px/1.6 Georgia,serif;color:#2B1D1A">' +
+    '<p style="margin:0 0 16px">Namaste ' + esc(first) + ',</p>' + para + btn +
+    '<p style="margin:24px 0 0">With blessings,<br>Ma Shakti Devpriya · Shiva Swarodaya</p>' +
+    '<p style="margin:32px 0 0;font:12px/1.5 Arial,sans-serif;color:#6A5A52">You are receiving this because you registered on shivaswarodaya.com. <a href="' + unsub + '" style="color:#6A5A52">Unsubscribe</a></p></div>';
+}
+
+// ---------------------------------------------------------------- sending
+function send_(to, name, subject, html, text) {
+  const P = PropertiesService.getScriptProperties();
+  const via = (P.getProperty('SEND_VIA') || 'gmail').toLowerCase();
+  const from = P.getProperty('SENDER_EMAIL') || Session.getEffectiveUser().getEmail();
+  const fromName = P.getProperty('SENDER_NAME') || 'Shiva Swarodaya';
+  try {
+    if (via === 'brevo') {
+      const res = UrlFetchApp.fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+        headers: { 'api-key': P.getProperty('BREVO_API_KEY'), accept: 'application/json' },
+        payload: JSON.stringify({ sender: { email: from, name: fromName }, to: [{ email: to, name }], subject, htmlContent: html, textContent: text }),
+      });
+      if (res.getResponseCode() >= 300) { console.error('Brevo ' + res.getResponseCode() + ': ' + res.getContentText()); return false; }
+      return true;
+    }
+    const opts = { htmlBody: html, name: fromName };
+    if (from.toLowerCase() !== Session.getEffectiveUser().getEmail().toLowerCase()) opts.from = from;   // a Gmail "Send mail as" address
+    GmailApp.sendEmail(to, subject, text, opts);
+    return true;
+  } catch (err) { console.error(err); return false; }
+}
+function dailyLimit_() {
+  const via = (PropertiesService.getScriptProperties().getProperty('SEND_VIA') || 'gmail').toLowerCase();
+  return via === 'brevo' ? 280 : 90;
+}
+function notify_(subject, body, replyTo) {
+  const to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
+  if (to) MailApp.sendEmail({ to, subject, body, replyTo: replyTo || undefined });
+}
+
+// ---------------------------------------------------------------- unsubscribe
+function unsubscribePage_(code) {
+  code = String(code).toLowerCase();
+  let found = '';
+  ['mys', 'foundation', 'practice'].forEach((k) => {                              // whose code is it?
+    const sh = sheet_(TAB[k], H[k]); const row = findRow_(sh, COL.code, code);
+    if (row && !found) found = String(sh.getRange(row, COL.email).getValue()).toLowerCase();
+  });
+  if (found) {
+    ['mys', 'foundation', 'practice'].forEach((k) => {                            // stop every email to that address
+      const sh = sheet_(TAB[k], H[k]); const row = findRow_(sh, COL.email, found);
+      if (row) sh.getRange(row, COL.status, 1, 2).setValues([['Unsubscribed', now_()]]);
+    });
+    const un = sheet_(TAB.unsub, H.unsub); const u = findRow_(un, 1, found);
+    if (u) un.getRange(u, 2).setValue(now_()); else un.appendRow([found, now_()]);
+  }
+  return HtmlService.createHtmlOutput('<div style="font:18px/1.6 Georgia,serif;max-width:520px;margin:60px auto;color:#2B1D1A;padding:0 20px">' +
+    (found ? '<p>You have been unsubscribed. You will not receive further emails from Shiva Swarodaya.</p>' : '<p>This link is no longer active.</p>') +
+    '<p><a href="' + site_() + '" target="_top">Return to the website</a></p></div>').setTitle('Shiva Swarodaya');
+}
+
+// ---------------------------------------------------------------- retention (Privacy policy, section 7)
+function dailyCleanup() {
+  const now = Date.now(), day = 864e5;
+  const removed = {};
+  ['mys', 'foundation', 'practice'].forEach((k) => {
+    const sh = sheet_(TAB[k], H[k]); const rows = sh.getDataRange().getValues();
+    for (let i = rows.length - 1; i >= 1; i--) {
+      const status = String(rows[i][COL.status - 1]);
+      const statusAt = parse_(rows[i][COL.statusAt - 1]) || parse_(rows[i][0]);
+      const last = Math.max(parse_(rows[i][0]) || 0, statusAt || 0);
+      const goneUnsub = status === 'Unsubscribed' && statusAt && now - statusAt > KEEP.unsubscribedDays * day;
+      const tooOld = last && now - last > KEEP.registrationYears * 365.25 * day;
+      if (goneUnsub || tooOld) { removed[String(rows[i][COL.email - 1]).toLowerCase()] = true; sh.deleteRow(i + 1); }
+    }
+  });
+  // attendance lines go with the registration (unless the person is still on another course)
+  const still = {};
+  ['mys', 'foundation', 'practice'].forEach((k) => sheet_(TAB[k], H[k]).getDataRange().getValues().slice(1).forEach((r) => { still[String(r[COL.email - 1]).toLowerCase()] = true; }));
+  const att = sheet_(TAB.attendance, H.attendance); const a = att.getDataRange().getValues();
+  for (let i = a.length - 1; i >= 1; i--) { const e = String(a[i][1]).toLowerCase(); if (removed[e] && !still[e]) att.deleteRow(i + 1); }
+  trimByDate_(TAB.attendance, H.attendance, KEEP.registrationYears * 365.25 * day);
+  trimByDate_(TAB.messages, H.messages, KEEP.messageYears * 365.25 * day);
+}
+function trimByDate_(tab, headers, maxAge) {
+  const sh = sheet_(tab, headers); const rows = sh.getDataRange().getValues(); const now = Date.now();
+  for (let i = rows.length - 1; i >= 1; i--) { const at = parse_(rows[i][0]); if (at && now - at > maxAge) sh.deleteRow(i + 1); }
+}
+
+// ---------------------------------------------------------------- one-time setup
+/** Run once by hand: creates the tabs, fills the Lessons template and schedules the daily jobs. */
+function setup() {
+  Object.keys(TAB).forEach((k) => sheet_(TAB[k], H[k]));
+  const les = sheet_(TAB.lessons, H.lessons);
+  if (les.getLastRow() < 2) {
+    const rows = [[0, 'Meet your Swara · Day 0: welcome', 'Welcome to Meet your Swara. Over the next seven days you will learn to observe your own breath in the way the Shiva Swarodaya describes. Begin with this short introduction.', '', 'Watch the introduction and keep your notebook or tracker ready.']];
+    for (let d = 1; d < DAYS; d++) rows.push([d, 'Meet your Swara · Day ' + d, '[Message for Day ' + d + ']', '', '[Practice for Day ' + d + ']']);
+    les.getRange(2, 1, rows.length, 5).setValues(rows);
+  }
+  ScriptApp.getProjectTriggers().forEach((t) => { if (['dailyCleanup', 'sendDailyLessons'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('sendDailyLessons').timeBased().everyDays(1).atHour(6).inTimezone(TZ).create();
+  ScriptApp.newTrigger('dailyCleanup').timeBased().everyDays(1).atHour(3).inTimezone(TZ).create();
+}
+
+// ---------------------------------------------------------------- helpers
 function sheet_(name, headers) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(name);
@@ -174,15 +339,19 @@ function findRow_(sh, col, value) {
   for (let i = 0; i < vals.length; i++) if (String(vals[i][0]).toLowerCase() === value) return i + 2;
   return 0;
 }
+function newCode_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 12).toLowerCase(); }
+function isEmail_(e) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e); }
+function site_() { return (PropertiesService.getScriptProperties().getProperty('SITE_URL') || 'https://shivaswarodaya.com').replace(/\/$/, ''); }
 function clean_(v, max) {
   let s = String(v == null ? '' : v).trim().slice(0, max || 200);
-  if (/^[=+\-@]/.test(s)) s = "'" + s;                 // stops text being read as a spreadsheet formula
+  if (/^[=+\-@]/.test(s)) s = "'" + s;                                           // stops text being read as a formula
   return s;
 }
+function dayNo_(ms) { return Math.floor((ms + 5.5 * 36e5) / 864e5); }             // calendar day in India
 function parse_(v) {
   if (v instanceof Date) return v.getTime();
   const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);
   return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - 5.5 * 36e5 : 0;   // stored in IST
 }
-function now_() { return Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd HH:mm'); }
+function now_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'); }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

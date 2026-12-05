@@ -1,23 +1,26 @@
 ---
 import { u } from '../lib/url';
+import SeriesButtons from '../components/SeriesButtons.astro';
 import Base from '../layouts/Base.astro';
 import HeroAnimated from '../components/HeroAnimated.astro';
 import PalmLeaf from '../components/PalmLeaf.astro';
 import Sessions from '../components/Sessions.astro';
 import SocialLinks from '../components/SocialLinks.astro';
-import { swarodayaSeries as series, experiences, contactEmail } from '../data/site';
+import BookCover from '../components/BookCover.astro';
+import { swarodayaSeries as series, experiences, contactEmail, books } from '../data/site';
+const swaraVigyaan = books.find((b) => b.id === 'swara-vigyaan')!;
 
 const path = [
-  { term: 'Breath', dev: 'श्वास', text: 'The movement of air that anyone can observe.' },
-  { term: 'Swara', dev: 'स्वर', text: 'Which nostril the breath flows through, and how that changes during the day.' },
-  { term: 'Nadi', dev: 'नाडी', text: 'The channels of Prana: Ida on the left, Pingala on the right, Sushumna at the centre.' },
-  { term: 'Prana', dev: 'प्राण', text: 'The life force whose movement the breath reflects.' },
-  { term: 'Tattva', dev: 'तत्त्व', text: 'The five elements, which the Shiva Swarodaya describes as arising in turn within each Swara.' },
-  { term: 'Awareness', dev: 'बोध', text: 'Where the study leads: steady attention to what is subtle.' },
+  { term: 'Breath', text: 'The movement of air that anyone can observe.' },
+  { term: 'Swara', text: 'Which nostril the breath flows through, and how that changes during the day.' },
+  { term: 'Nadi', text: 'The channels of Prana: Ida on the left, Pingala on the right, Sushumna at the centre.' },
+  { term: 'Prana', text: 'The life force whose movement the breath reflects.' },
+  { term: 'Tattva', text: 'The five elements, which the Shiva Swarodaya describes as arising in turn within each Swara.' },
+  { term: 'Awareness', text: 'Where the study leads: steady attention to what is subtle.' },
 ];
 
 const includes = [
-  ['8 days', 'One short lesson a day'],
+  ['7 days', 'A welcome session, then one lesson a day'],
   ['10 minutes', 'A video and a few minutes of practice'],
   ['Daily tracker', 'To record your Swara through the day'],
   ['Guided meditation', 'With Ma Shakti Devpriya'],
@@ -26,9 +29,9 @@ const includes = [
 ];
 
 const journey = [
-  { href: '/courses/foundation', dev: 'आधार', tag: 'Online', title: 'Foundation course', text: 'A structured study of the Shiva Swarodaya with guided practice, in stages.' },
-  { href: '/courses/sadhana-practice', dev: 'साधना', tag: 'In person · practitioner', title: 'Sadhana & Practice', text: 'Practice guided directly by Ma, for those who have completed the foundation course.' },
-  { href: '/courses/retreat', dev: 'एकान्त', tag: 'Once a year', title: 'Annual retreat', text: 'A few days set apart for practice, study and quiet with Ma.' },
+  { href: '/courses/foundation', tag: 'Online · ₹1,500', title: 'Foundation course', text: 'Two sessions of two hours with Ma: the first structured step into study and practice.' },
+  { href: '/courses/practice-sessions', tag: 'Zoom · monthly', title: 'Practice sessions', text: 'Guided practice each month, after the foundation course or the book Swara Vigyaan.' },
+  { href: '/courses/retreat', tag: 'Once a year', title: 'Annual retreat', text: 'Days of practice, study and quiet with Ma, after six months of practice sessions.' },
 ];
 
 const faqs = [
@@ -82,10 +85,7 @@ const faqs = [
           <h2>The complete Shiva Swarodaya</h2>
           <p>Ma Shakti Devpriya goes through the text verse by verse, explaining what it says and how it is understood in the tradition.</p>
         </div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href={series.english} target="_blank" rel="noopener">Watch in English</a>
-          <a class="btn btn-ghost" href={series.hindi || series.hindiChannel} target="_blank" rel="noopener">{series.hindi ? 'Watch in Hindi' : 'Hindi (on YouTube)'}</a>
-        </div>
+        <SeriesButtons />
       </div>
     </div>
   </section>
@@ -98,7 +98,6 @@ const faqs = [
       <ol class="path">
         {path.map((p) => (
           <li>
-            <span class="dev sanskrit" lang="sa">{p.dev}</span>
             <h3>{p.term}</h3>
             <p>{p.text}</p>
           </li>
@@ -113,10 +112,10 @@ const faqs = [
       <div class="prose">
         <p class="eyebrow">Free course</p>
         <h2>Meet your Swara</h2>
-        <p>Eight short lessons with Ma Shakti Devpriya to begin observing your own breath the way the Shiva Swarodaya describes. Registration is free and takes a minute.</p>
+        <p>Seven days of short lessons with Ma Shakti Devpriya, after a welcome session, to begin observing your own breath the way the Shiva Swarodaya describes. Registration is free and takes a minute.</p>
         <div class="btn-row">
           <a class="btn btn-primary" href={u('/courses/meet-your-swara#join')}>Register free</a>
-          <a class="btn btn-ghost" href={u('/courses/meet-your-swara')}>See the eight days</a>
+          <a class="btn btn-ghost" href={u('/courses/meet-your-swara')}>See the seven days</a>
         </div>
       </div>
       <ul class="includes">
@@ -133,7 +132,7 @@ const faqs = [
       <ul class="journey">
         {journey.map((j) => (
           <li>
-            <a href={u(j.href)} data-dev={j.dev}>
+            <a href={u(j.href)}>
               <span class="j-tag">{j.tag}</span>
               <span class="j-title">{j.title}</span>
               <span class="j-text">{j.text}</span>
@@ -195,16 +194,20 @@ const faqs = [
     </section>
   )}
 
-  <!-- 9 · Resources -->
+  <!-- 9 · The book Swara Vigyaan -->
   <section class="section">
     <div class="container res">
+      <div class="book-pic"><BookCover book={swaraVigyaan} size="lg" /></div>
       <div class="prose">
-        <p class="eyebrow">Resources</p>
-        <h2>For study</h2>
-        <p>A book by Ma Shakti Devpriya is on its way. Until then, the complete Shiva Swarodaya series and the daily Swara tracker from the free course are the best companions to the teaching.</p>
-        <a class="btn btn-ghost" href={u('/resources')}>See resources</a>
+        <p class="eyebrow">New book · coming soon</p>
+        <h2>Swara Vigyaan</h2>
+        <p class="by">by Ma Shakti Devpriya</p>
+        <p>Ma Shakti Devpriya’s book on Swara Yoga sets out its practices in detail, as they are taught in her tradition. It is written as a companion to guided practice: readers of the book are eligible to join the monthly practice sessions.</p>
+        <div class="btn-row">
+          <a class="btn btn-ghost" href={u('/books#swara-vigyaan')}>About the book</a>
+          <a class="btn btn-ghost" href={u('/books')}>All books</a>
+        </div>
       </div>
-      <div class="book" aria-hidden="true"><span lang="sa">ग्रन्थ</span><em>Book · coming soon</em></div>
     </div>
   </section>
 
@@ -251,7 +254,6 @@ const faqs = [
 
   .path { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
   .path li { background: var(--stone-2); padding: 24px 24px; }
-  .path .dev { display: block; font-size: 20px; margin-bottom: 6px; }
   .path h3 { margin-bottom: 8px; }
   .path p { margin: 0; color: var(--muted); font-size: 16px; }
   @media (max-width: 860px) { .path { grid-template-columns: repeat(2, 1fr); } }
@@ -268,7 +270,6 @@ const faqs = [
   .journey { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   .journey a { position: relative; display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 26px 24px 22px; border: 1px solid var(--rule); border-radius: 14px; background: var(--maroon-2); text-decoration: none; color: var(--ink); overflow: hidden; transition: border-color .2s, transform .2s; }
   .journey a:hover { border-color: var(--gold-line); transform: translateY(-2px); }
-  .journey a::after { content: attr(data-dev); position: absolute; right: 16px; bottom: 10px; font: 400 56px/1 var(--font-sanskrit); color: rgba(226, 198, 142, .14); pointer-events: none; }
   .j-tag { font: 500 11px/1 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-text); }
   .j-title { font: 400 clamp(22px, 2.4vw, 26px)/1.2 var(--font-display); }
   .j-text { color: var(--muted); font-size: 16px; }
@@ -291,12 +292,9 @@ const faqs = [
   .who { margin: 0; font: 500 14px/1.4 var(--font-ui); color: var(--gold-text); }
   .who span { color: var(--muted); font-weight: 400; }
 
-  .res { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
-  .book { position: relative; display: grid; place-items: center; align-content: center; gap: 8px; aspect-ratio: 4 / 3; max-width: 360px; width: 100%; justify-self: end; border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 120%, #6A1A1E 0%, #3B0A0E 60%, #1C0507 100%); }
-  .book::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #9D7636, #F2D9A0, #9D7636); }
-  .book span { font: 400 44px/1 var(--font-sanskrit); color: var(--gold-light); }
-  .book em { font: 500 11px/1 var(--font-ui); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: #E6D3AE; }
-  @media (max-width: 720px) { .res { grid-template-columns: 1fr; } .book { justify-self: start; max-width: 280px; } }
+  .res { display: grid; grid-template-columns: 240px 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .res .by { font: 500 13px/1.4 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--gold-text); margin: -4px 0 14px; }
+  @media (max-width: 720px) { .res { grid-template-columns: 1fr; } .book-pic { max-width: 200px; } }
 
   .faq details { border-bottom: 1px solid var(--rule); padding: 4px 0; }
   .faq summary { cursor: pointer; padding: 14px 0; font: 400 19px/1.35 var(--font-display); color: var(--ink); }

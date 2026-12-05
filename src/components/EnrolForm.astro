@@ -1,0 +1,97 @@
+---
+/**
+ * Registration / enrolment form for the Foundation course and the Practice sessions.
+ * Sends to the student register (Google Apps Script, formEndpoint in src/data/site.ts):
+ * form=foundation → "Foundation course" tab; form=practice → "Practice sessions" tab,
+ * where eligibility is checked automatically.
+ */
+import { u } from '../lib/url';
+import { formEndpoint } from '../data/site';
+interface Props { kind: 'foundation' | 'practice'; button: string; thanks: string }
+const { kind, button, thanks } = Astro.props;
+const id = `ef-${kind}`;
+---
+<form class="enrol" id={id} data-endpoint={formEndpoint} data-thanks={thanks} novalidate>
+  <input type="hidden" name="form" value={kind} />
+  <div class="field">
+    <label for={`${id}-name`}>Your name</label>
+    <input id={`${id}-name`} name="name" type="text" autocomplete="name" required />
+  </div>
+  <div class="field">
+    <label for={`${id}-email`}>Email address</label>
+    <input id={`${id}-email`} name="email" type="email" autocomplete="email" required />
+  </div>
+  <div class="field">
+    <label for={`${id}-city`}>City</label>
+    <input id={`${id}-city`} name="city" type="text" autocomplete="address-level2" required />
+  </div>
+  <div class="field">
+    <label for={`${id}-wa`}>WhatsApp number <span class="opt">(optional)</span></label>
+    <input id={`${id}-wa`} name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 …" />
+  </div>
+  {kind === 'practice' && (
+    <>
+      <fieldset class="field">
+        <legend>I am eligible through</legend>
+        <label class="radio"><input type="radio" name="basis" value="Foundation course" required /> The foundation course</label>
+        <label class="radio"><input type="radio" name="basis" value="Swara Vigyaan book" /> The book Swara Vigyaan</label>
+      </fieldset>
+      <div class="field">
+        <label for={`${id}-book`}>Book code or order number <span class="opt">(if you have the book)</span></label>
+        <input id={`${id}-book`} name="bookref" type="text" autocomplete="off" />
+      </div>
+    </>
+  )}
+  <label class="consent">
+    <input name="consent" type="checkbox" value="yes" required />
+    <span>I agree to receive emails about this course from Shiva Swarodaya, as described in the <a href={u('/privacy')}>privacy policy</a>. I can unsubscribe at any time.</span>
+  </label>
+  <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <button type="submit" class="btn btn-primary">{button}</button>
+  <p class="status" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form.enrol').forEach((form) => {
+    const status = form.querySelector('.status');
+    const say = (t: string) => { if (status) status.textContent = t; };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fields = Array.from(form.querySelectorAll<HTMLInputElement>('input[required]'));
+      const radios = fields.filter((f) => f.type === 'radio');
+      const bad = fields.find((f) => f.type === 'checkbox' ? !f.checked : f.type === 'radio' ? false : !f.value.trim() || !f.checkValidity());
+      if (bad) {
+        say(bad.type === 'checkbox' ? 'Please tick the box to agree to receive emails about the course.' : 'Please fill in your name, a valid email address and your city.');
+        bad.focus(); return;
+      }
+      if (radios.length && !form.querySelector('input[type=radio]:checked')) { say('Please choose how you are eligible.'); radios[0].focus(); return; }
+      const url = form.dataset.endpoint;
+      if (!url) { say('Thank you. (Preview only: the form is not connected yet.)'); return; }
+      const button = form.querySelector('button'); if (button) button.disabled = true;
+      say('Sending…');
+      try {
+        const data = new URLSearchParams(new FormData(form) as any); data.set('page', location.pathname);
+        await fetch(url, { method: 'POST', mode: 'no-cors', body: data });
+        form.reset(); say(form.dataset.thanks || 'Thank you.');
+      } catch { say('Sorry, that did not go through. Please check your connection and try again.'); }
+      finally { if (button) button.disabled = false; }
+    });
+  });
+</script>
+
+<style>
+  .enrol { display: grid; gap: 16px; background: var(--stone); border: 1px solid var(--rule); border-radius: 14px; padding: 24px; }
+  .field { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; }
+  .field label, .field legend { font: 500 14px/1.2 var(--font-ui); color: var(--ink); padding: 0; }
+  .field legend { margin-bottom: 8px; }
+  .field input[type=text], .field input[type=email], .field input[type=tel] { font: 400 16px/1.4 var(--font-ui); padding: 12px 14px; min-height: 46px; border: 1px solid var(--gold-line); border-radius: 10px; background: #FFFDF8; color: #2B1D1A; }
+  .field input:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px; }
+  .radio { display: flex; gap: 10px; align-items: center; font-weight: 400 !important; min-height: 32px; }
+  .radio input, .consent input { width: 20px; height: 20px; margin: 0; accent-color: var(--kumkum); }
+  .opt { font-weight: 400; color: var(--muted); }
+  .consent { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font: 400 14px/1.5 var(--font-ui); color: var(--muted); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .enrol .btn { justify-self: start; border: 0; cursor: pointer; }
+  .status { margin: 0; min-height: 1.4em; font: 400 14px/1.4 var(--font-ui); color: var(--kumkum); }
+  @media (max-width: 820px) { .enrol .btn { justify-self: stretch; } }
+</style>

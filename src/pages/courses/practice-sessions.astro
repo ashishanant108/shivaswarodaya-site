@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import CourseDetail from '../../components/CourseDetail.astro';
+import { u } from '../../lib/url';
+
+const faqs = [
+  { q: 'Who can join?', a: `Those who have completed the <a href="${u('/courses/foundation')}">foundation course</a>, or who have the book <a href="${u('/books#swara-vigyaan')}">Swara Vigyaan</a>. The practice sessions build on what both teach.` },
+  { q: 'How is eligibility checked?', a: 'When you enrol, we look up your foundation course record automatically. If you have the book, enter the code printed in it or your order number; we confirm it and write to you within a few days.' },
+  { q: 'How do the sessions work?', a: 'Live on Zoom, in batches. The joining link for each session is sent by email to members whose month is paid.' },
+  { q: 'What does it cost?', a: '₹1,000 a month. Pay for a month to join that month’s sessions; you can stop at any time.' },
+  { q: 'Who leads the sessions?', a: 'Ma Shakti Devpriya, or teachers trained by her.' },
+  { q: 'Can this lead to the annual retreat?', a: `Yes. Members who practise for six months in a row after the foundation course or the book are eligible to apply for the <a href="${u('/courses/retreat')}">annual retreat</a>.` },
+];
+---
+<Base title="Practice sessions" description="Monthly Swara Yoga practice sessions on Zoom with Ma Shakti Devpriya or teachers trained by her. ₹1,000 a month, for those who have done the foundation course or have the book Swara Vigyaan." ogImage="/og/courses.jpg">
+  <CourseDetail
+    eyebrow="Live on Zoom · ₹1,000 a month"
+    title="Practice sessions"
+    lede="Regular guided practice for those who have completed the foundation course or have the book Swara Vigyaan."
+    facts={[['Fee', '₹1,000 a month'], ['Format', 'Live on Zoom, in batches'], ['Eligibility', 'Foundation course or the Swara Vigyaan book'], ['Led by', 'Ma Shakti Devpriya or teachers trained by her'], ['Batches', 'Two batches a year; dates to be announced']]}
+    sections={[
+      { title: 'Practice under guidance', paras: [
+        'In the tradition, a practice is not only learned but kept up, watched over and corrected. The practice sessions are where that happens: you practise together, ask questions and are guided as the practice matures.',
+        'They follow from the foundation course and the book Swara Vigyaan, so everyone in a session shares the same ground.',
+      ] },
+      { title: 'Towards the retreat', paras: [
+        `Six months of practice in a row, after the foundation course or the book, makes you eligible to apply for the <a href="${u('/courses/retreat')}">annual retreat</a>.`,
+      ] },
+    ]}
+    draft="To confirm with Ma: batch dates and times, session length and how many sessions a month."
+    faqs={faqs}
+    ctaText="Enrol for the practice sessions"
+    ctaTopic="Practice sessions"
+    ctaNote="Payment is requested once your eligibility is confirmed."
+    enrol={{ kind: 'practice', heading: 'Enrol', intro: 'Fill in your details and tell us how you are eligible. We confirm eligibility, then email you the batch dates and the payment link.', button: 'Enrol for the practice sessions', thanks: 'Thank you. We will confirm your eligibility and write to you by email.' }}
+  />
+</Base>

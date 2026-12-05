@@ -1,0 +1,74 @@
+---
+import { u } from '../lib/url';
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import BookCover from '../components/BookCover.astro';
+import { books } from '../data/site';
+const groups = [
+  { author: 'Ma Shakti Devpriya', id: 'ma' },
+  { author: 'Acharya Agyaatadarshan Anand Nath', id: 'acharya' },
+].map((g) => ({ ...g, items: books.filter((b) => b.author === g.author) }));
+---
+<Base title="Books" description="Books by Ma Shakti Devpriya and Acharya Agyaatadarshan Anand Nath, including Swara Vigyaan (coming soon).">
+  <PageIntro
+    eyebrow="Reading"
+    title="Books"
+    lede="Books by Ma Shakti Devpriya and Acharya Agyaatadarshan Anand Nath, written from a lifetime of practice in the tradition."
+  />
+
+  {groups.map((g, gi) => (
+    <section class:list={['section', { alt: gi % 2 === 1 }]} id={g.id}>
+      <div class="container">
+        <h2 class="group">By {g.author}</h2>
+        <ul class="books">
+          {g.items.map((b) => (
+            <li class:list={['book', { featured: b.id === 'swara-vigyaan' }]} id={b.id}>
+              <div class="pic">
+                {b.link
+                  ? <a href={b.link} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><BookCover book={b} /></a>
+                  : <BookCover book={b} size={b.id === 'swara-vigyaan' ? 'lg' : 'md'} />}
+              </div>
+              <div class="body">
+                {b.status && <p class="eyebrow">{b.status}</p>}
+                <h3>{b.title}{b.subtitle && <span class="sub">{b.subtitle}</span>}</h3>
+                <p class="by">{b.author} · English</p>
+                <p class="text">{b.text}</p>
+                {b.link
+                  ? <a class="more" href={b.link} target="_blank" rel="noopener">View the book<span class="sr-only">: {b.title} (opens in a new tab)</span> →</a>
+                  : b.id === 'swara-vigyaan' && <a class="more" href={u('/courses/practice-sessions')}>About the practice sessions →</a>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="section band">
+    <div class="container prose">
+      <h2>Books point the way</h2>
+      <p>A book can explain a practice; the practice itself matures under a teacher’s guidance. The courses and the monthly practice sessions are where the teaching is received and corrected, step by step.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={u('/courses/meet-your-swara')}>Begin “Meet your Swara”</a>
+        <a class="btn btn-ghost" href={u('/courses')}>All courses</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .group { font-size: clamp(24px, 3vw, 30px); margin-bottom: 24px; }
+  .books { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+  .book { display: grid; grid-template-columns: 170px 1fr; gap: clamp(20px, 4vw, 40px); align-items: start; padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
+  .book:last-child { border-bottom: 0; padding-bottom: 0; }
+  .book.featured { grid-template-columns: 220px 1fr; }
+  .pic a { display: block; }
+  .body h3 { font-size: clamp(22px, 2.6vw, 28px); margin-bottom: 4px; }
+  .sub { display: block; font: 400 16px/1.4 var(--font-body); color: var(--muted); margin-top: 4px; }
+  .by { font: 500 13px/1.4 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--gold-text); margin-bottom: 10px; }
+  .text { color: var(--muted); max-width: 60ch; }
+  .more { font: 500 15px/1 var(--font-ui); text-decoration: none; }
+  .more:hover { text-decoration: underline; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) { .book, .book.featured { grid-template-columns: 120px 1fr; gap: 18px; } }
+</style>

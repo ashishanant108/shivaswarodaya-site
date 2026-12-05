@@ -6,45 +6,41 @@ import PageIntro from '../../components/PageIntro.astro';
 const courses = [
   {
     href: '/courses/meet-your-swara',
-    dev: 'स्वर',
     tone: 'kumkum',
     eyebrow: 'Free · online',
     title: 'Meet your Swara',
-    text: 'Eight short lessons to begin observing your own breath the way the Shiva Swarodaya describes. Beginner friendly.',
-    facts: [['Length', '8 days'], ['Each day', 'About 10 minutes'], ['Includes', 'Daily tracker, guided meditation'], ['Cost', 'Free']],
+    text: 'Seven days of short lessons, after a welcome session, to begin observing your own breath the way the Shiva Swarodaya describes. Beginner friendly.',
+    facts: [['Length', '7 days, 8 sessions'], ['Each day', 'About 10 minutes'], ['Includes', 'Daily tracker, guided meditation'], ['Cost', 'Free']],
     cta: 'Begin the free course',
     primary: true,
   },
   {
     href: '/courses/foundation',
-    dev: 'आधार',
     tone: 'maroon',
     eyebrow: 'Online',
     title: 'Foundation course',
-    text: 'A structured course in the study and practice of Swara Yoga, taught in stages, for those ready to practise regularly.',
-    facts: [['Format', 'Online'], ['Level', 'After Meet your Swara'], ['Next batch', 'To be announced']],
+    text: 'Two sessions of two hours with Ma Shakti Devpriya: the first structured step into the study and practice of Swara Yoga.',
+    facts: [['Fee', '₹1,500'], ['Sessions', '2 sessions of 2 hours'], ['Format', 'Online'], ['Next batch', 'To be announced']],
     cta: 'About the foundation course',
     primary: false,
   },
   {
-    href: '/courses/sadhana-practice',
-    dev: 'साधना',
+    href: '/courses/practice-sessions',
     tone: 'night',
-    eyebrow: 'In person',
-    title: 'Sadhana & Practice',
-    text: 'The practitioner level: sadhana guided directly by Ma Shakti Devpriya, building on the foundation course.',
-    facts: [['Format', 'In person (offline)'], ['Level', 'Practitioner'], ['Dates', 'To be announced']],
-    cta: 'About Sadhana & Practice',
+    eyebrow: 'Live on Zoom',
+    title: 'Practice sessions',
+    text: 'Regular guided practice for those who have completed the foundation course or have the book Swara Vigyaan.',
+    facts: [['Fee', '₹1,000 a month'], ['Eligibility', 'Foundation course or the book'], ['Batches', 'Dates to be announced']],
+    cta: 'About the practice sessions',
     primary: false,
   },
   {
     href: '/courses/retreat',
-    dev: 'एकान्त',
     tone: 'earth',
     eyebrow: 'Once a year',
     title: 'Annual retreat',
     text: 'A few days set apart for practice, study and quiet with Ma Shakti Devpriya.',
-    facts: [['Format', 'In person, residential'], ['How often', 'Once a year'], ['Dates', 'To be announced']],
+    facts: [['Format', 'In person, residential'], ['Eligibility', '6 months of practice sessions'], ['Dates', 'To be announced']],
     cta: 'About the retreat',
     primary: false,
   },
@@ -53,15 +49,14 @@ const courses = [
 const steps = [
   { n: 'I', title: 'Meet your Swara', text: 'Learn to notice the flow of breath and what the tradition says about it.' },
   { n: 'II', title: 'Foundation course', text: 'Study the teaching of the Shiva Swarodaya and begin guided practice.' },
-  { n: 'III', title: 'Sadhana & Practice', text: 'Practice received and guided directly by the teacher, in person, when the student is ready.' },
+  { n: 'III', title: 'Practice sessions', text: 'Monthly guided practice on Zoom, open after the foundation course or the book Swara Vigyaan.' },
 ];
 ---
-<Base title="Courses" description="Courses in Swara Yoga with Ma Shakti Devpriya: the free eight-day course Meet your Swara, the online foundation course, Sadhana & Practice in person, and the annual retreat." ogImage="/og/courses.jpg">
+<Base title="Courses" description="Courses in Swara Yoga with Ma Shakti Devpriya: the free seven-day course Meet your Swara, the foundation course, monthly practice sessions and the annual retreat." ogImage="/og/courses.jpg">
   <PageIntro
-    sanskrit="शिक्षा"
     eyebrow="Learn"
     title="Courses"
-    lede="Swara Yoga is learned step by step, under a teacher's guidance. Begin with the free eight-day course, then continue your journey."
+    lede="Swara Yoga is learned step by step, under a teacher's guidance. Begin with the free seven-day course, then continue your journey."
   />
 
   <section class="section">
@@ -70,7 +65,7 @@ const steps = [
         {courses.map((c) => (
           <li class="card">
             <a class:list={['cover', c.tone]} href={u(c.href)} tabindex="-1" aria-hidden="true">
-              <span class="cover-dev" lang="sa">{c.dev}</span>
+              <img class="cover-emblem" src={u('/images/logo-160.webp')} alt="" width="72" height="72" loading="lazy" />
               <span class="cover-tag">{c.eyebrow}</span>
             </a>
             <div class="body">
@@ -101,7 +96,7 @@ const steps = [
           </li>
         ))}
       </ol>
-      <p class="note">Alongside these stages, the <a href={u('/courses/retreat')}>annual retreat</a> offers a few days of practice with Ma each year. Swara Yoga is a tantric discipline. Its practices are received from a qualified teacher, not learned by self-study. The courses are taught by Ma Shakti Devpriya in the tradition described on the <a href={u('/lineage')}>Lineage</a> page.</p>
+      <p class="note">After six months in a row of practice sessions, practitioners may apply for the <a href={u('/courses/retreat')}>annual retreat</a> with Ma. Swara Yoga is a tantric discipline. Its practices are received from a qualified teacher, not learned by self-study. The courses are taught by Ma Shakti Devpriya in the tradition described on the <a href={u('/lineage')}>Lineage</a> page.</p>
     </div>
   </section>
 </Base>
@@ -116,7 +111,7 @@ const steps = [
   .cover.earth { background: radial-gradient(ellipse at 50% 120%, #6B4A22 0%, #3A2410 55%, #1A0F06 100%); }
   .cover::before, .cover::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #9D7636, #F2D9A0, #9D7636); }
   .cover::before { top: 0; } .cover::after { bottom: 0; }
-  .cover-dev { font: 400 clamp(52px, 7vw, 84px)/1 var(--font-sanskrit); color: var(--gold-light); text-shadow: 0 2px 18px rgba(0, 0, 0, .35); }
+  .cover-emblem { width: clamp(56px, 7vw, 76px); height: auto; opacity: .95; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .45)); }
   .cover-tag { position: absolute; top: 18px; left: 20px; font: 500 11px/1 var(--font-ui); letter-spacing: .16em; text-transform: uppercase; color: #F1E3C4; border: 1px solid rgba(226, 198, 142, .55); border-radius: 999px; padding: 6px 10px; }
   .body { display: flex; flex-direction: column; gap: 0; padding: 26px 28px 28px; }
   .body h2 { font-size: clamp(26px, 3vw, 32px); margin-bottom: 10px; }
