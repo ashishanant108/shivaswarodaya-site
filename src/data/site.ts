@@ -21,7 +21,7 @@ export const legal = {
 // "Complete Shiva Swarodaya" video series by Ma Shakti Devpriya.
 export const swarodayaSeries = {
   english: 'https://www.youtube.com/playlist?list=PLXIZhgO2mfLviYHy3IDbuA08akAOt7nT2',
-  hindi: '',   // playlist link to come (Tracker A-89); until then the Hindi button goes to the channel
+  hindi: 'https://www.youtube.com/watch?v=6W8Pavz-g8c&list=PLQfOihHEzn-M',   // Ma's Hindi series (verified 5 Dec 2026)
   hindiChannel: 'https://www.youtube.com/SacredassociationOrg',
 };
 

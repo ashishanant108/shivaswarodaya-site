@@ -1,0 +1,18 @@
+---
+import { u } from '../lib/url';
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+---
+<Base title="Page not found" description="This page could not be found." noindex>
+  <PageIntro eyebrow="404" title="This page could not be found" lede="The address may have changed. These pages may help." />
+  <section class="section">
+    <div class="container prose">
+      <div class="btn-row">
+        <a class="btn btn-primary" href={u('/')}>Home</a>
+        <a class="btn btn-ghost" href={u('/courses/meet-your-swara')}>Meet your Swara</a>
+        <a class="btn btn-ghost" href={u('/courses')}>Courses</a>
+        <a class="btn btn-ghost" href={u('/contact')}>Contact</a>
+      </div>
+    </div>
+  </section>
+</Base>

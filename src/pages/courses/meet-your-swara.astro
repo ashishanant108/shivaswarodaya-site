@@ -171,7 +171,7 @@ const faqs = [
       const data = new URLSearchParams(new FormData(form) as any); data.set('page', location.pathname);
       await fetch(url, { method: 'POST', mode: 'no-cors', body: data });
       form.reset();
-      say('Thank you. Your Day 0 welcome email is on its way. If it has not arrived in a few minutes, please look in your spam or promotions folder.');
+      say('Thank you. Your Day 0 welcome email is on its way. If it has not arrived in a few minutes, please look in your spam or promotions folder. If nothing arrives within an hour, write to us through the Contact page.');
     } catch {
       say('Sorry, that did not go through. Please check your connection and try again.');
     } finally { if (button) button.disabled = false; }

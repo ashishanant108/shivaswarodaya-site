@@ -37,7 +37,7 @@ const courses = [
   {
     href: '/courses/retreat',
     tone: 'earth',
-    eyebrow: 'Once a year',
+    eyebrow: 'In person · once a year',
     title: 'Annual retreat',
     text: 'A few days set apart for practice, study and quiet with Ma Shakti Devpriya.',
     facts: [['Format', 'In person, residential'], ['Eligibility', '6 months of practice sessions'], ['Dates', 'To be announced']],
@@ -50,6 +50,7 @@ const steps = [
   { n: 'I', title: 'Meet your Swara', text: 'Learn to notice the flow of breath and what the tradition says about it.' },
   { n: 'II', title: 'Foundation course', text: 'Study the teaching of the Shiva Swarodaya and begin guided practice.' },
   { n: 'III', title: 'Practice sessions', text: 'Monthly guided practice on Zoom, open after the foundation course or the book Swara Vigyaan.' },
+  { n: 'IV', title: 'Annual retreat', text: 'The one stage taught in person, open after six months of practice sessions.' },
 ];
 ---
 <Base title="Courses" description="Courses in Swara Yoga with Ma Shakti Devpriya: the free seven-day course Meet your Swara, the foundation course, monthly practice sessions and the annual retreat." ogImage="/og/courses.jpg">
@@ -124,13 +125,14 @@ const steps = [
   .facts dd { margin: 0; font: 500 15px/1.4 var(--font-ui); color: var(--ink); text-align: right; }
   .body .btn { align-self: flex-start; margin-top: auto; }
 
-  .steps { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: s; }
+  .steps { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: s; }
   .steps li { position: relative; background: var(--stone); border: 1px solid var(--rule); border-radius: 12px; padding: 24px; }
   .steps .num { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--gold-line); font: 400 16px/1 var(--font-display); color: var(--kumkum); margin-bottom: 12px; }
   .steps h3 { margin-bottom: 6px; }
   .steps p { margin: 0; color: var(--muted); font-size: 16px; }
   .note { margin-top: 28px; max-width: var(--measure); font-size: 16px; color: var(--ink); border-left: 2px solid var(--gold); padding-left: 16px; }
 
+  @media (max-width: 1100px) { .steps { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 860px) {
     .cards, .steps { grid-template-columns: 1fr; }
     .body .btn { align-self: stretch; }

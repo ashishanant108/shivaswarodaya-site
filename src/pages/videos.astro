@@ -8,7 +8,6 @@ import { social, swarodayaSeries as series } from '../data/site';
 
 const videos = (await getCollection('videos')).sort((a, b) => a.data.order - b.data.order);
 const youtube = social.find((s) => s.id === 'youtube')?.href || '';
-const placeholders = Math.max(0, 6 - videos.length);
 ---
 <Base title="Videos" description="Short introductions to Swara Yoga and the Shiva Swarodaya by Ma Shakti Devpriya." ogImage="/og/default.jpg">
   <PageIntro
@@ -37,7 +36,7 @@ const placeholders = Math.max(0, 6 - videos.length);
 
   <section class="section" style="padding-top: 0">
     <div class="container">
-      <ul class="grid">
+      {videos.length > 0 && <ul class="grid">
         {videos.map((v) => (
           <li class="video">
             <a class="thumb" href={`https://www.youtube.com/watch?v=${v.data.youtubeId}`} target="_blank" rel="noopener" aria-label={`${v.data.title} (opens YouTube in a new tab)`}>
@@ -48,18 +47,9 @@ const placeholders = Math.max(0, 6 - videos.length);
             <p>{v.data.summary}</p>
           </li>
         ))}
-        {Array.from({ length: placeholders }).map((_, i) => (
-          <li class="video soon">
-            <div class="thumb">
-              <span class="play" aria-hidden="true"></span>
-            </div>
-            <h2>Coming soon</h2>
-            <p>Video {videos.length + i + 1} of the introductory series.</p>
-          </li>
-        ))}
-      </ul>
+      </ul>}
 
-      <div class="subscribe">
+      <div class:list={["subscribe", { alone: videos.length === 0 }]}>
         <p>New videos appear on YouTube first.</p>
         {youtube && youtube !== '#'
           ? <a class="btn btn-primary" href={youtube} target="_blank" rel="noopener">Subscribe on YouTube</a>
@@ -89,10 +79,9 @@ const placeholders = Math.max(0, 6 - videos.length);
   .play { position: relative; width: 56px; height: 56px; border-radius: 50%; background: rgba(0, 0, 0, .55); border: 1px solid rgba(226, 198, 142, .7); }
   .play::before { content: ''; position: absolute; left: 22px; top: 18px; border-left: 16px solid var(--gold-light); border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
   a.thumb:hover .play { background: var(--kumkum); }
-  .soon .play { opacity: .6; }
-  .soon h2 { color: var(--muted); }
   .subscribe { margin-top: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; border-top: 1px solid var(--rule); padding-top: 28px; }
   .subscribe p { margin: 0; }
+  .subscribe.alone { margin-top: 0; border-top: 0; padding-top: 0; }
   @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
 </style>
