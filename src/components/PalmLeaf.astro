@@ -14,12 +14,15 @@ interface Props {
   lines: string[];          // Devanagari, one entry per half-verse or pada
   number?: string;          // e.g. "॥ २१ ॥"
   source?: string;          // optional small label on the leaf, e.g. "(शिवस्वरोदय)"
+  short?: boolean;          // a smaller, shorter leaf for a two-line verse
 }
-const { lines, number, source } = Astro.props;
-const leafStyle = `--leaf-s: url('${u('/images/palm-leaf-720.webp')}'); --leaf-l: url('${u('/images/palm-leaf-1020.webp')}');`;
+const { lines, number, source, short = false } = Astro.props;
+const leafStyle = short
+  ? `--leaf-s: url('${u('/images/palm-leaf-s-640.webp')}'); --leaf-l: url('${u('/images/palm-leaf-s-870.webp')}');`
+  : `--leaf-s: url('${u('/images/palm-leaf-720.webp')}'); --leaf-l: url('${u('/images/palm-leaf-1020.webp')}');`;
 ---
 <figure class="leaf-wrap">
-  <div class="leaf" lang="sa" style={leafStyle}>
+  <div class:list={["leaf", { short }]} lang="sa" style={leafStyle}>
     <blockquote class="text">
       {lines.map((l) => <p>{l}</p>)}
       {number && <p class="num">{number}</p>}
@@ -48,6 +51,9 @@ const leafStyle = `--leaf-s: url('${u('/images/palm-leaf-720.webp')}'); --leaf-l
   @media (min-width: 700px) {
     .leaf { background-image: var(--leaf-l); }
   }
+  .leaf.short { max-width: 620px; aspect-ratio: 870 / 290; padding: 3% 6%; }
+  .leaf.short .text p { font-size: clamp(18px, 6.2cqi, 40px); line-height: 1.3; }
+  .leaf.short .text p.num { font-size: clamp(14px, 3.6cqi, 24px); }
 
   .text { margin: 0; text-align: center; }
   .text p {
@@ -68,5 +74,7 @@ const leafStyle = `--leaf-s: url('${u('/images/palm-leaf-720.webp')}'); --leaf-l
   @media (max-width: 699px) {
     .leaf { aspect-ratio: auto; padding: 20px 20px; border-radius: 6px; }
     .text p { font-size: 19px; line-height: 1.5; }
+    .leaf.short .text p { font-size: 17px; line-height: 1.5; }
+    .leaf.short { aspect-ratio: auto; padding: 18px 20px; }
   }
 </style>

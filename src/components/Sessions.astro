@@ -10,15 +10,17 @@
  *   - Mode: Online / In person
  *   - Link: joining or details link (optional)
  *   - Show: type No to hide a row without deleting it
- * In Google Sheets: File → Share → Publish to web → the sheet → CSV, then paste
- * the link into calendarSheetCsv in src/data/site.ts. Changes in the sheet
- * appear on the site within a few minutes, with no rebuild.
+ * Source: the "Calendar" tab of the student Sheet, served by the Apps Script
+ * (formEndpoint + ?calendar=1; only these columns, cached 5 minutes). A Sheet published
+ * to the web as CSV (calendarSheetCsv in src/data/site.ts) is used instead if set.
  */
-import { calendarSheetCsv } from '../data/site';
+import { calendarSheetCsv, formEndpoint } from '../data/site';
+// The Calendar tab of the student Sheet, served by the script (no personal data), unless a published CSV is set.
+const source = calendarSheetCsv || (formEndpoint ? `${formEndpoint}?calendar=1` : '');
 interface Props { limit?: number; headingLevel?: 'h2' | 'h3' }
 const { limit = 0, headingLevel = 'h3' } = Astro.props;
 ---
-<div class="sessions" data-sheet={calendarSheetCsv} data-limit={limit} data-h={headingLevel}>
+<div class="sessions" data-sheet={source} data-limit={limit} data-h={headingLevel}>
   <ol class="list" hidden></ol>
   <div class="empty-slot"><slot /></div>
 </div>
@@ -60,9 +62,15 @@ const { limit = 0, headingLevel = 'h3' } = Astro.props;
     try {
       const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) return;
-      const [head, ...body] = parseCsv(await res.text());
-      const keys = head.map((k) => k.trim().toLowerCase());
-      const rows: Row[] = body.map((r) => Object.fromEntries(keys.map((k, i) => [k, (r[i] || '').trim()])));
+      const text = await res.text();
+      let rows: Row[];
+      if (text.trim().startsWith('{')) {                    // from the script: {ok, rows:[{date, time, …}]}
+        rows = (JSON.parse(text).rows || []) as Row[];
+      } else {                                               // a published CSV
+        const [head, ...body] = parseCsv(text);
+        const keys = head.map((k) => k.trim().toLowerCase());
+        rows = body.map((r) => Object.fromEntries(keys.map((k, i) => [k, (r[i] || '').trim()])));
+      }
       const nowIst = new Date(Date.now() + 5.5 * 3600e3); const today = Date.UTC(nowIst.getUTCFullYear(), nowIst.getUTCMonth(), nowIst.getUTCDate());
       let items = rows
         .filter((r) => r.title && !/^no$/i.test(r.show || ''))

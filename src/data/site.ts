@@ -49,7 +49,7 @@ export const books: { id: string; title: string; subtitle?: string; author: stri
     status: 'Coming soon',
     cover: '',
     link: '',
-    text: 'Ma Shakti Devpriya’s book on Swara Yoga, setting out its practices in detail as they are taught in her tradition. Readers of the book are also eligible to join the monthly practice sessions.',
+    text: 'Ma Shakti Devpriya’s book on Swara Yoga, setting out its practices in detail as they are taught in her tradition. Readers of the book are also eligible to join the weekly practice sessions.',
   },
   {
     id: 'tattva-shakti-vigyaan',

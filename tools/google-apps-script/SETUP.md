@@ -7,6 +7,7 @@ Email link ──► website lesson page (/learn/?d=3&t=CODE) ──► script t
 Foundation / Practice forms ──► their own tabs ──► acknowledgement email (+ eligibility check for practice)
 Unsubscribe link in every email ──► script ──► status "Unsubscribed" + "Unsubscribed" tab
 Every night (3 am IST) ──► dailyCleanup() ──► retention rules (Privacy policy, section 7)
+"Calendar" tab ──► script (?calendar=1) ──► Calendar page and Home page (only the 8 calendar columns)
 ```
 
 Do everything signed in as **swarodayashiva@gmail.com**, with two-step sign-in on.
@@ -41,7 +42,24 @@ One row per day, Day 0 to Day 7:
 
 Changes apply to the next emails and to the lesson pages straight away. The lesson page shows the video inside the website (YouTube's privacy-enhanced player).
 
-## 3. Switching to the domain email later
+## 3. The Calendar tab (Ma's team)
+
+One row per event or weekly session. `setup` adds two sample practice-session rows with *Show* = No; edit them and set *Show* to Yes (or leave it empty) to publish.
+
+| Column | What to put |
+|---|---|
+| Date | A date for a one-off event (a batch start, the retreat). Leave empty for a weekly session |
+| Time | e.g. "7 pm IST", or for weekly sessions "Every Sunday, 7 pm IST" |
+| Title | e.g. "Weekly practice session, batch 1" |
+| Type | Practice session · Course · Retreat · Talk |
+| Mode | Online, or In person (retreat only) |
+| Link | Optional public page link. **Never a paid Zoom link**: members get that by email |
+| Notes | One short line |
+| Show | No hides the row |
+
+The site shows changes within about 5 minutes. Past dates drop off by themselves. Only these columns leave the Sheet; the student tabs are never exposed.
+
+## 4. Switching to the domain email later
 
 When namaste@shivaswarodaya.com (or similar) exists:
 
@@ -50,11 +68,11 @@ When namaste@shivaswarodaya.com (or similar) exists:
 
 No code changes either way.
 
-## 4. Practice sessions: book codes (optional)
+## 5. Practice sessions: book codes (optional)
 
 For automatic eligibility, print one code per copy of Swara Vigyaan and list the codes in the **Book codes** tab (one per row, column A). A matching code is accepted once and marked with the student's email. Anything else (an order number, say) is marked "To check" and you get an email to verify it.
 
-## 5. What the team does by hand (for now)
+## 6. What the team does by hand (for now)
 
 - **Foundation course:** set *Payment* to `Paid` (and the reference) when paid; tick sessions attended; set *Completed* to `Yes`. Completed students are then accepted automatically for the practice sessions.
 - **Practice sessions:** confirm "To check" rows; fill *Batch*, *Member from*, *Paid until*, *Months attended*.

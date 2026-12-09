@@ -8,7 +8,7 @@
  *   Meet your Swara    one row per student of the free course (Day 0 … Day 7 columns = lesson opened)
  *   Lessons            the 8 lessons: subject, a short message and the YouTube link for each day (edit freely)
  *   Foundation course  registrations for the paid foundation course (payment and attendance columns)
- *   Practice sessions  enrolment requests for the monthly practice sessions, with the eligibility check
+ *   Practice sessions  enrolment requests for the weekly practice sessions, with the eligibility check
  *   Book codes         optional: one code per printed copy of Swara Vigyaan, for automatic eligibility
  *   Attendance         a log line every time a student opens a lesson page from an email
  *   Messages           contact-form messages
@@ -49,9 +49,11 @@ const H = {
   attendance: ['Time (IST)', 'Email', 'Programme', 'Session'],
   messages: ['Received (IST)', 'Name', 'Email', 'Topic', 'Message', 'Replied'],
   unsub: ['Email', 'Unsubscribed on (IST)'],
+  calendar: ['Date', 'Time', 'Title', 'Type', 'Mode', 'Link', 'Notes', 'Show'],
 };
 const TAB = { mys: 'Meet your Swara', lessons: 'Lessons', foundation: 'Foundation course', practice: 'Practice sessions',
-              codes: 'Book codes', attendance: 'Attendance', messages: 'Messages', unsub: 'Unsubscribed' };
+              codes: 'Book codes', attendance: 'Attendance', messages: 'Messages', unsub: 'Unsubscribed',
+              calendar: 'Calendar' };
 const COL = { email: 3, code: 8, status: 9, statusAt: 10, lastSent: 11, day0: 12 };          // shared by the student tabs
 
 // ---------------------------------------------------------------- web entry points
@@ -73,8 +75,29 @@ function doGet(e) {
   try {
     if (p.unsub) return unsubscribePage_(p.unsub);
     if (p.lesson !== undefined) return json_(lesson_(Number(p.lesson), p.t || ''));
+    if (p.calendar !== undefined) return json_(calendar_());
   } catch (err) { console.error(err); }
   return json_({ ok: false });
+}
+
+// ---------------------------------------------------------------- public calendar
+// The "Calendar" tab feeds the Calendar page and the Home page. Only these eight columns
+// leave the Sheet; nothing from the student tabs. Never put a paid Zoom link in "Link":
+// members get those by email. Cached for 5 minutes.
+function calendar_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('calendar'); if (hit) return JSON.parse(hit);
+  const sh = sheet_(TAB.calendar, H.calendar);
+  const last = sh.getLastRow();
+  const vals = last < 2 ? [] : sh.getRange(2, 1, last - 1, H.calendar.length).getValues();
+  const txt = (v, f) => v instanceof Date ? Utilities.formatDate(v, TZ, f) : String(v == null ? '' : v).trim();
+  const rows = vals
+    .map((r) => ({ date: txt(r[0], 'yyyy-MM-dd'), time: txt(r[1], 'h:mm a') + (r[1] instanceof Date ? ' IST' : ''),
+                   title: txt(r[2]), type: txt(r[3]), mode: txt(r[4]), link: txt(r[5]), notes: txt(r[6]), show: txt(r[7]) }))
+    .filter((r) => r.title && !/^no$/i.test(r.show));
+  const out = { ok: true, rows: rows };
+  cache.put('calendar', JSON.stringify(out), 300);
+  return out;
 }
 
 // ---------------------------------------------------------------- registrations
@@ -214,8 +237,8 @@ function sendAck_(kind, r) {
     const elig = String(r[12]);
     subject = 'Practice sessions: we have your request';
     msg = elig.indexOf('Eligible') === 0
-      ? 'Thank you for your request to join the monthly practice sessions. You are eligible, and we will write to you with the batch dates and the payment link.'
-      : 'Thank you for your request to join the monthly practice sessions. We will check your eligibility (the foundation course or the Swara Vigyaan book) and write to you within a few days.';
+      ? 'Thank you for your request to join the weekly practice sessions. You are eligible, and we will write to you with the batch dates and the payment link.'
+      : 'Thank you for your request to join the weekly practice sessions. We will check your eligibility (the foundation course or the Swara Vigyaan book) and write to you within a few days.';
     if (elig.indexOf('To check') === 0) notify_('Practice sessions: eligibility to check', r[1] + ' <' + r[2] + '>: ' + elig);
   }
   send_(r[2], first, subject, emailHtml_(first, msg, '', '', unsub), 'Namaste ' + first + ',\n\n' + msg + '\n\nWith blessings,\nShiva Swarodaya\n\nUnsubscribe: ' + unsub);
@@ -320,6 +343,12 @@ function setup() {
     const rows = [[0, 'Meet your Swara · Day 0: welcome', 'Welcome to Meet your Swara. Over the next seven days you will learn to observe your own breath in the way the Shiva Swarodaya describes. Begin with this short introduction.', '', 'Watch the introduction and keep your notebook or tracker ready.']];
     for (let d = 1; d < DAYS; d++) rows.push([d, 'Meet your Swara · Day ' + d, '[Message for Day ' + d + ']', '', '[Practice for Day ' + d + ']']);
     les.getRange(2, 1, rows.length, 5).setValues(rows);
+  }
+  const cal = sheet_(TAB.calendar, H.calendar);
+  if (cal.getLastRow() < 2) {
+    cal.getRange(2, 1, 2, 8).setValues([
+      ['', 'Every Sunday, 7 pm IST', 'Weekly practice session, batch 1', 'Practice session', 'Online', '', 'For enrolled members; the Zoom link is sent by email', 'No'],
+      ['', 'Every Wednesday, 7 am IST', 'Weekly practice session, batch 2', 'Practice session', 'Online', '', 'For enrolled members; the Zoom link is sent by email', 'No']]);
   }
   ScriptApp.getProjectTriggers().forEach((t) => { if (['dailyCleanup', 'sendDailyLessons'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('sendDailyLessons').timeBased().everyDays(1).atHour(6).inTimezone(TZ).create();

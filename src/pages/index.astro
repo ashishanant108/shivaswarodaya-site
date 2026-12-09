@@ -30,7 +30,7 @@ const includes = [
 
 const journey = [
   { href: '/courses/foundation', tag: 'Online · ₹1,500', title: 'Foundation course', text: 'Two sessions of two hours with Ma: the first structured step into study and practice.' },
-  { href: '/courses/practice-sessions', tag: 'Zoom · monthly', title: 'Practice sessions', text: 'Guided practice each month, after the foundation course or the book Swara Vigyaan.' },
+  { href: '/courses/practice-sessions', tag: 'Zoom · weekly', title: 'Practice sessions', text: 'Guided practice each week, after the foundation course or the book Swara Vigyaan.' },
   { href: '/courses/retreat', tag: 'Once a year', title: 'Annual retreat', text: 'Days of practice, study and quiet with Ma, after six months of practice sessions.' },
 ];
 
@@ -73,7 +73,7 @@ const faqs = [
   <!-- 2 · The Shiva Swarodaya, and the video series -->
   <section class="section band scripture">
     <div class="container">
-      <PalmLeaf
+      <PalmLeaf short
         lines={['स्वरज्ञानात्परं गुह्यं स्वरज्ञानात्परं धनम् ।', 'स्वरज्ञानात्परं ज्ञानं न वा दृष्टं न वा श्रुतम् ॥']}
         number="॥ २१ ॥"
       >
@@ -160,18 +160,18 @@ const faqs = [
     </div>
   </section>
 
-  <!-- 7 · Weekly sessions (from the Google Sheet) -->
+  <!-- 7 · Weekly practice sessions (from the Google Sheet) -->
   <section class="section alt">
     <div class="container">
       <div class="head-row">
         <div>
           <p class="eyebrow">Calendar</p>
-          <h2>Weekly sessions</h2>
+          <h2>Weekly practice sessions</h2>
         </div>
         <a class="btn btn-ghost btn-sm" href={u('/calendar')}>Full calendar</a>
       </div>
       <Sessions limit={3}>
-        <p class="muted">Dates for weekly sessions with Ma will be listed here. Follow on Instagram or YouTube to hear first.</p>
+        <p class="muted">Batch times for the weekly practice sessions will be listed here. Follow on Instagram or YouTube to hear first.</p>
       </Sessions>
     </div>
   </section>
@@ -202,7 +202,7 @@ const faqs = [
         <p class="eyebrow">New book · coming soon</p>
         <h2>Swara Vigyaan</h2>
         <p class="by">by Ma Shakti Devpriya</p>
-        <p>Ma Shakti Devpriya’s book on Swara Yoga sets out its practices in detail, as they are taught in her tradition. It is written as a companion to guided practice: readers of the book are eligible to join the monthly practice sessions.</p>
+        <p>Ma Shakti Devpriya’s book on Swara Yoga sets out its practices in detail, as they are taught in her tradition. It is written as a companion to guided practice: readers of the book are eligible to join the weekly practice sessions.</p>
         <div class="btn-row">
           <a class="btn btn-ghost" href={u('/books#swara-vigyaan')}>About the book</a>
           <a class="btn btn-ghost" href={u('/books')}>All books</a>

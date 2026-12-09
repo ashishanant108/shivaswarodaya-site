@@ -4,13 +4,12 @@ import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 
 // Listed by The Shakti Multiversity as keepers of the Sri Vidya Krama lineage.
-// The source gives no guru-to-disciple order, so they are shown as a group, not a chain,
-// until Ma confirms the relationships (Tracker: Lineage).
+// The source gives no guru-to-disciple order, so they are shown as a group (order skipped for now, 9 Dec).
 const keepers = [
-  { name: 'Gurudev Shri Shivanand Nath ji', note: 'Through whose blessings Ma and Acharya ji received poornabhishek deeksha' },
+  { name: 'Gurudev Shri Shivanand Nath ji', note: '' },
   { name: 'Kaul Kalptaru Shri Poornanand Nath ji', note: '' },
   { name: 'Datiya Swami ji Maharaj', note: 'Peetambara Peeth, Datia, Madhya Pradesh' },
-  { name: 'Mai ji of Darbhanga', note: '' },
+  { name: 'Mai ji of Darbhanga', note: 'Worshipped many times by the Maharaja of Darbhanga in his kanya puja' },
 ];
 ---
 <Base
@@ -29,7 +28,11 @@ const keepers = [
     <section class="section">
       <div class="container prose">
         <p>A lineage is more than a list of names. It is the assurance that a teaching has been practised, tested and handed on carefully, and not assembled from books. This is why the tradition gives such importance to the Guru, to initiation and to direct instruction.</p>
-        <p>Ma Shakti Devpriya and her consort <strong>Acharya Agyaatadarshan Anand Nath</strong>, founders of The Shakti Multiversity, are living teachers in the rare tantric tradition of <strong>Sri Vidya, the Krama system</strong>. They belong to both the right-hand and left-hand tantric traditions of Prayag and Rishikesh.</p>
+        <h2>Ma Shakti Devpriya and her lineage</h2>
+        <p>Ma Shakti Devpriya Anand Nath is a tantrika of the Kaula tradition, in the lineage of <strong>Shri Hayagreevaanand Nath ji Maharaj</strong>.</p>
+        <p>With her consort, <strong>Acharya Agyaatadarshan Anand Nath</strong>, she has initiated seekers from many countries into the disciplines of Tantra and Yoga for the last 20 years. Together they founded The Shakti Multiversity.</p>
+        <p>They are living teachers of the rare tantric tradition of <strong>Sri Vidya, the Krama system</strong>. They belong to both the right-hand and left-hand tantric traditions of Prayag and Rishikesh.</p>
+        <p>Ma's programmes on Tantra, Symbology, Tattva Shakti Vigyaan, Healing and Swara are offered through <a href="https://www.shaktimultiversity.com" target="_blank" rel="noopener">The Shakti Multiversity</a>.</p>
       </div>
     </section>
 
@@ -38,9 +41,8 @@ const keepers = [
         <div class="prose">
           <p class="eyebrow">Sri Vidya · Kaula Krama</p>
           <h2>The Sri Vidya lineage</h2>
-          <p>Ma Shakti Devpriya and Acharya ji represent the lineage of <strong>Shri Hayagreevaanand Nath ji</strong>, a Himalayan master.</p>
-          <p>They received <em>poornabhishek deeksha</em>, the full initiation of the Krama system, through the blessings of <strong>Gurudev Shri Shivanand Nath ji</strong>. Ma Shakti is <em>poornabhishiktaa</em> in the Sri Vidya Kaula Krama tradition.</p>
-          <p>She was immersed in Tantra from 2006 and began teaching publicly with Acharya ji in late 2012, after receiving Gurudev Shri Shivanand Nath ji's permission.</p>
+          <p>Ma Shakti Devpriya and Acharya ji received <em>poornabhishek deeksha</em>, the full initiation of the Krama system, through the blessings of <strong>Gurudev Shri Shivanand Nath ji</strong>. He is the living source of wisdom and inspiration on their path. Ma is <em>poornabhishiktaa</em> in the Sri Vidya Kaula Krama tradition.</p>
+          <p>Ma was immersed in Tantra from 2006. She began teaching publicly with Acharya ji in late 2012, after receiving Gurudev Shri Shivanand Nath ji's permission.</p>
         </div>
         <div>
           <h3 class="keepers-h">Keepers of the lineage</h3>
@@ -52,7 +54,6 @@ const keepers = [
               </li>
             ))}
           </ul>
-          <p class="draft-note" style="margin-top: 20px">Draft: names as listed by The Shakti Multiversity, which does not give their order. Ma to confirm the order and relationships; the list can then be shown as a chain.</p>
         </div>
       </div>
     </section>
@@ -61,7 +62,7 @@ const keepers = [
       <div class="container prose">
         <p class="eyebrow">Vama Tantra</p>
         <h2>The Vama Tantra lineage</h2>
-        <p>Ma Shakti Devpriya, with Acharya Agyaatadarshan Anand Nath, was initiated into Vama Tantra by the great Vamamarga teacher <strong>Gurudev Shri Kaleshwaranand ji (Kali Baba)</strong> and Guruma, in the tradition of the <strong>Kali Kamli Wale</strong> of Rishikesh. They were his last disciple couple in this path, at his home in old Allahabad (Prayagraj).</p>
+        <p>Ma Shakti Devpriya and Acharya ji were inducted into Vama Tantra sadhana by the Vamamarga teacher <strong>Parampujaneey Gurudev Shri Kaleshwaranand ji (Kali Baba)</strong> and Guruma, in the tradition of the <strong>Kali Kamli Wale</strong> of Rishikesh. They were his last disciple couple on this path, at his home in old Allahabad (Prayagraj).</p>
       </div>
     </section>
 
@@ -80,10 +81,12 @@ const keepers = [
     <section class="section band">
       <div class="container prose">
         <p class="eyebrow">Swara Yoga in this tradition</p>
-        <h2>How Swara is taught here</h2>
-        <p>The Shiva Swarodaya presents itself as a teaching given by Shiva to Parvati. It is received, not worked out from a book. Ma Shakti's own path in Tantra, Yoga, Swara and Kriya has been supported by several teachers in both the Dakshina and Vama paths.</p>
-        <p>In the same spirit, Swara Yoga is taught here as part of sadhana rather than as a breathing technique. The free course and the videos are open to everyone. The practices that need a teacher's eye are given in the foundation course, the practice sessions and the retreat, where Ma or a teacher trained by her can guide each student.</p>
-        <p class="draft-note">To add, with Ma: from whom she received the Swara teaching.</p>
+        <h2>The science of Swara</h2>
+        <p>In the tantric lineages, Swara Yoga, also called Swara Vigyaan, is held to be a practical science taught by Lord Shiva. The texts praise it highly. The Shiva Swarodaya says there is no secret, no wealth and no knowledge higher than the knowledge of Swara. In the tradition it serves both worldly life and spiritual practice.</p>
+        <p>The breath carries <em>prana</em>, the vital force that links body, mind and consciousness. Pranayama and other breathing methods work on the breath deliberately. Swara Yoga begins somewhere else: with observing the breath's own rhythms, which nostril is flowing, and which Tattva, or element, is active in it.</p>
+        <p>According to Swara Yoga, the right side of the body is solar in nature and the left side is lunar. The tradition teaches that the flowing nostril shapes the kind of energy drawn in from outside and produced within. In turn, this affects the mind and the subtler faculties. A seasoned Swara Yogi stays aware of these cycles and uses them for the good of self and others.</p>
+        <p>Such a teaching is received, not worked out from a book. On this site, the free course and the videos are open to everyone. The practices that need a teacher's eye are given in the foundation course, the practice sessions and the retreat. There, Ma or a teacher trained by her can guide each student.</p>
+        <p class="draft-note">To add, with Ma: one sentence on from whom she received the Swara teaching.</p>
       </div>
     </section>
 
