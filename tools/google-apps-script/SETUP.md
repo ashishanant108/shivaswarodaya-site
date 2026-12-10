@@ -6,6 +6,7 @@ Every morning (6 am IST) ──► sendDailyLessons() ──► Day 1 … Day 7 
 Email link ──► website lesson page (/learn/?d=3&t=CODE) ──► script ticks "Day 3" + "Attendance" log
 Foundation / Practice forms ──► their own tabs ──► acknowledgement email (+ eligibility check for practice)
 Unsubscribe link in every email ──► script ──► status "Unsubscribed" + "Unsubscribed" tab
+Every morning (8 am IST) ──► dailyDigest() ──► one email to NOTIFY_EMAIL: new sign-ups and what needs action
 Every night (3 am IST) ──► dailyCleanup() ──► retention rules (Privacy policy, section 7)
 "Calendar" tab ──► script (?calendar=1) ──► Calendar page and Home page (only the 8 calendar columns)
 ```
@@ -27,7 +28,12 @@ Do everything signed in as **swarodayashiva@gmail.com**, with two-step sign-in o
 4. Choose **setup** in the function list at the top and press **Run** (allow the permissions). This creates all the tabs, fills a template in **Lessons**, and schedules the morning emails and the nightly clean-up.
 5. **Deploy → New deployment → Web app.** Execute as: *Me*. Who has access: *Anyone*. Copy the **Web app URL** and send it to Claude (it goes into `formEndpoint` in `src/data/site.ts`).
 
-After changing the script later: **Deploy → Manage deployments → Edit → Version: New version**, so the URL stays the same.
+After changing the script later:
+1. Paste the new `Code.gs` over the old one and save.
+2. Run **setup** once more. It keeps all data and only adds what is new (for example the daily digest schedule).
+3. **Deploy → Manage deployments → pencil (Edit) → Version: New version → Deploy**, so the web app URL stays the same.
+
+**Daily digest.** Every morning at 8 am IST, NOTIFY_EMAIL receives one email: practice requests whose eligibility needs checking, Foundation registrations still waiting for a payment link, messages not yet marked *Replied*, gaps in the Lessons tab, an empty Calendar, plus the last 24 hours' counts and the emails left for the day. To stop it, add the script property `DIGEST` = `off`.
 
 ## 2. The Lessons tab (Ma's team)
 

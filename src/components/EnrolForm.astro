@@ -68,11 +68,11 @@ const id = `ef-${kind}`;
       const url = form.dataset.endpoint;
       if (!url) { say('Thank you. (Preview only: the form is not connected yet.)'); return; }
       const button = form.querySelector('button'); if (button) button.disabled = true;
-      say('Sending…');
+      status?.classList.remove('ok'); say('Sending…');
       try {
         const data = new URLSearchParams(new FormData(form) as any); data.set('page', location.pathname);
         await fetch(url, { method: 'POST', mode: 'no-cors', body: data });
-        form.reset(); say(form.dataset.thanks || 'Thank you.');
+        form.reset(); say(form.dataset.thanks || 'Thank you.'); status?.classList.add('ok');
       } catch { say('Sorry, that did not go through. Please check your connection and try again.'); }
       finally { if (button) button.disabled = false; }
     });
@@ -93,5 +93,6 @@ const id = `ef-${kind}`;
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .enrol .btn { justify-self: start; border: 0; cursor: pointer; }
   .status { margin: 0; min-height: 1.4em; font: 400 14px/1.4 var(--font-ui); color: var(--kumkum); }
+  .status.ok { padding: 14px 16px; border: 2px solid var(--gold); border-left: 6px solid #2F6B3A; border-radius: 10px; background: #FFFDF8; color: #2B1D1A; font-size: 16px; }
   @media (max-width: 820px) { .enrol .btn { justify-self: stretch; } }
 </style>

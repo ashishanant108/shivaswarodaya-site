@@ -1,11 +1,14 @@
 ---
 import { u } from '../lib/url';
 import SeriesButtons from '../components/SeriesButtons.astro';
+import BookCover from '../components/BookCover.astro';
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
-import { swarodayaSeries as series } from '../data/site';
+import { books } from '../data/site';
+const herBooks = books.filter((b) => b.author === 'Ma Shakti Devpriya');
+// Sources: shaktimultiversity.com (Masters, Guru and Ma Shakti Devpriya pages) and the text supplied by Ma's team, Dec 2026.
 ---
-<Base title="Ma Shakti Devpriya" description="Ma Shakti Devpriya teaches Swara Yoga and Tantra in the Sri Vidya Krama tradition. Co-founder of The Shakti Multiversity." ogImage="/og/home.jpg" ogImageAlt="Ma Shakti Devpriya">
+<Base title="Ma Shakti Devpriya" description="Ma Shakti Devpriya Anand Nath, a tantrika of the Kaula tradition in the lineage of Shri Hayagreevaanand Nath ji, teaches Swara Yoga, Tantra and Tattva Shakti Vigyaan. Co-founder of The Shakti Multiversity." ogImage="/og/home.jpg" ogImageAlt="Ma Shakti Devpriya">
   <PageIntro
     eyebrow="The teacher"
     title="Ma Shakti Devpriya"
@@ -17,8 +20,10 @@ import { swarodayaSeries as series } from '../data/site';
       <img src={u('/images/ma-portrait.webp')} srcset={`${u('/images/ma-portrait-300.webp')} 300w, ${u('/images/ma-portrait.webp')} 520w`} sizes="(max-width: 640px) 220px, 300px" alt="Ma Shakti Devpriya" width="520" height="605" decoding="async" />
       <div class="prose">
         <h2>Her path</h2>
-        <p>Ma Shakti Devpriya is a co-founder of The Shakti Multiversity with her consort, Acharya Agyaatadarshan Anand Nath. She is <em>poornabhishiktaa</em> in the Sri Vidya Kaula Krama tradition and has been immersed in Tantra since 2006. She began teaching publicly in late 2012, with the permission of her Gurudev, Shri Shivanand Nath ji.</p>
-        <p>With Acharya ji she was also initiated into Vama Tantra by Gurudev Shri Kaleshwaranand ji (Kali Baba) of Rishikesh. The teachers of both lines are honoured on the <a href={u('/lineage')}>Lineage</a> page.</p>
+        <p>Ma Shakti Devpriya Anand Nath is a tantrika of the Kaula tradition, in the lineage of <strong>Shri Hayagreevaanand Nath ji Maharaj</strong>. She is <em>poornabhishiktaa</em> in the Sri Vidya Kaula Krama tradition, having received full initiation through the blessings of her Gurudev, <strong>Shri Shivanand Nath ji</strong>.</p>
+        <p>She has been immersed in Tantra since 2006. With her consort, <strong>Acharya Agyaatadarshan Anand Nath</strong>, she was also inducted into Vama Tantra by Gurudev Shri Kaleshwaranand ji (Kali Baba), and into Tri-Shakti Sadhana by Gurudev Shri Ant Dev ji Maharaj.</p>
+        <p>In late 2012, with Gurudev Shri Shivanand Nath ji's permission, she and Acharya ji began teaching publicly. Together they founded The Shakti Multiversity, and they have since initiated seekers from many countries into the disciplines of Tantra and Yoga.</p>
+        <p><a href={u('/lineage')}>The lineage and the teachers she honours</a></p>
       </div>
     </div>
   </section>
@@ -26,10 +31,41 @@ import { swarodayaSeries as series } from '../data/site';
   <section class="section alt">
     <div class="container prose">
       <h2>Her teaching</h2>
-      <p>Swara Yoga is central to her teaching, together with the Panchamahabhutas (the five great elements), traditional symbolism (Prachya Prateek Vigyaan) and mandalas. She is the author of <em>Tattva Shakti Vigyaan: Tantra for Modern Man</em>.</p>
-      <p>Her students include yoga teachers, doctors, business leaders and homemakers.</p>
-      <p>She has taught the Shiva Swarodaya verse by verse in a complete video series, in English and Hindi.</p>
+      <p>Swara Yoga is at the centre of her teaching. Alongside it she teaches Tantra, Tattva Shakti Vigyaan and the Panchamahabhutas (the five great elements), traditional symbolism (<em>Prachya Prateek Vigyaan</em>), mandalas and healing. Her programmes on these subjects are offered through <a href="https://www.shaktimultiversity.com" target="_blank" rel="noopener">The Shakti Multiversity</a>.</p>
+      <p>Her students include yoga teachers, doctors, business leaders and homemakers. What they share is an interest in practice, not only in ideas.</p>
+      <h3>The Shiva Swarodaya series</h3>
+      <p>She has taught the Shiva Swarodaya verse by verse in a complete video series, in English and in Hindi.</p>
       <SeriesButtons />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="prose"><h2>Her books</h2></div>
+      <ul class="books">
+        {herBooks.map((b) => (
+          <li>
+            <div class="bc">{b.link ? <a href={b.link} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><BookCover book={b} /></a> : <BookCover book={b} />}</div>
+            <div>
+              {b.status && <p class="eyebrow">{b.status}</p>}
+              <h3>{b.title}</h3>
+              {b.subtitle && <p class="sub">{b.subtitle}</p>}
+              <p class="muted">{b.text}</p>
+              {b.link && <a class="btn btn-ghost btn-sm" href={b.link} target="_blank" rel="noopener">Get the book<span class="sr-only"> {b.title} (opens in a new tab)</span></a>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="more"><a href={u('/books')}>All books, including Acharya ji's</a></p>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container prose">
+      <p class="eyebrow">Seva</p>
+      <h2>Service</h2>
+      <p>Alongside a rigorous schedule of sadhana, Ma Shakti and Acharya ji have long been involved in service. They co-founded the non-profit <em>Sacred Association for Rejoice and Love</em> in 2005 and have supported education and women's welfare work.</p>
+      <p>While camping in the forests of the Vindhya mountains near Panna, Madhya Pradesh, Ma began teaching tribal children. With the help of local people, this became a lasting literacy mission in the village of Simariya. Through The Shakti Multiversity Trust, similar work in child education has begun near Shri Shakti Ashram, in the foothills of the Himalayas near Dehradun.</p>
     </div>
   </section>
 
@@ -49,5 +85,13 @@ import { swarodayaSeries as series } from '../data/site';
 <style>
   .ma { display: grid; grid-template-columns: 300px 1fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
   .ma img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; border-radius: 999px 999px 14px 14px; }
-  @media (max-width: 700px) { .ma { grid-template-columns: 1fr; } .ma img { width: min(240px, 66%); } }
+  .books { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
+  .books li { display: grid; grid-template-columns: 140px 1fr; gap: 24px; align-items: start; }
+  .books h3 { margin: 0 0 4px; }
+  .books .sub { margin: 0 0 8px; font: 400 15px/1.4 var(--font-ui); color: var(--muted); }
+  .books .muted { color: var(--muted); font-size: 16px; }
+  .more { margin-top: 24px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 860px) { .books { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .ma { grid-template-columns: 1fr; } .ma img { width: min(240px, 66%); } .books li { grid-template-columns: 110px 1fr; gap: 18px; } }
 </style>

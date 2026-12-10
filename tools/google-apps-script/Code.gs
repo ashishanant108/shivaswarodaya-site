@@ -285,6 +285,68 @@ function notify_(subject, body, replyTo) {
   if (to) MailApp.sendEmail({ to, subject, body, replyTo: replyTo || undefined });
 }
 
+// ---------------------------------------------------------------- daily digest
+// One email a day (8 am IST) to NOTIFY_EMAIL: what is new in the last 24 hours and what
+// needs someone to act. Set the script property DIGEST = off to stop it.
+function dailyDigest() {
+  const P = PropertiesService.getScriptProperties();
+  const to = P.getProperty('NOTIFY_EMAIL');
+  if (!to || String(P.getProperty('DIGEST') || '').toLowerCase() === 'off') return;
+  const since = Date.now() - 864e5;
+  const esc = (x) => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const rowsOf = (k) => { const sh = sheet_(TAB[k], H[k]); return sh.getLastRow() < 2 ? [] : sh.getDataRange().getValues().slice(1); };
+  const isNew = (v) => parse_(v) >= since;
+  const day = (v) => v instanceof Date ? Utilities.formatDate(v, TZ, 'd MMM') : String(v).slice(0, 10);
+
+  const mys = rowsOf('mys'), fnd = rowsOf('foundation'), prc = rowsOf('practice');
+  const msg = rowsOf('messages'), uns = rowsOf('unsub'), les = rowsOf('lessons'), cal = rowsOf('calendar');
+
+  // what is new
+  const fresh = [
+    ['Meet your Swara registrations', mys.filter((r) => isNew(r[0])).length],
+    ['Foundation course registrations', fnd.filter((r) => isNew(r[0])).length],
+    ['Practice sessions requests', prc.filter((r) => isNew(r[0])).length],
+    ['Messages', msg.filter((r) => isNew(r[0])).length],
+    ['Unsubscribes', uns.filter((r) => isNew(r[1])).length],
+  ];
+  const active = mys.filter((r) => r[COL.status - 1] === 'Active');
+  const onDay = [0, 1, 2, 3, 4, 5, 6, 7].map((d) => active.filter((r) => String(r[COL.lastSent - 1]) === String(d)).length);
+
+  // what needs action
+  const todo = [];
+  prc.filter((r) => String(r[12]).indexOf('To check') === 0)
+    .forEach((r) => todo.push('Practice sessions: check eligibility of ' + esc(r[1]) + ' (' + esc(r[2]) + ')' + (r[11] ? ', book code / order: ' + esc(r[11]) : '')));
+  fnd.filter((r) => r[COL.status - 1] === 'Registered' && /^(pending)?$/i.test(String(r[10] || '').trim()))
+    .forEach((r) => todo.push('Foundation course: send the payment link to ' + esc(r[1]) + ' (' + esc(r[2]) + '), registered ' + esc(day(r[0]))));
+  msg.filter((r) => !String(r[5] || '').trim())
+    .forEach((r) => todo.push('Reply to ' + esc(r[1]) + ' (' + esc(r[2]) + ') about "' + esc(r[3]) + '", received ' + esc(day(r[0])) + '. Write Yes in Replied when done.'));
+  const lessonRows = les.filter((r) => r[0] !== '' && r[0] !== null);
+  const noVideo = lessonRows.filter((r) => !String(r[3] || '').trim()).map((r) => r[0]);
+  const placeholder = lessonRows.filter((r) => /\[.*\]/.test(String(r[2]) + String(r[4]))).map((r) => r[0]);
+  if (noVideo.length) todo.push('Lessons tab: no video link yet for Day ' + noVideo.join(', '));
+  if (placeholder.length) todo.push('Lessons tab: placeholder text still in Day ' + placeholder.join(', '));
+  const shown = cal.filter((r) => r[2] && !/^no$/i.test(String(r[7]).trim()));
+  if (!shown.length) todo.push('Calendar tab: no rows are shown on the site yet');
+
+  let quota = '';
+  try { quota = MailApp.getRemainingDailyQuota(); } catch (e) { /* not available */ }
+
+  const li = (a) => a.map((x) => '<li style="margin:0 0 6px">' + x + '</li>').join('');
+  const html = '<div style="max-width:620px;font:15px/1.55 Arial,sans-serif;color:#2B1D1A">' +
+    '<h2 style="font:20px Georgia,serif;margin:0 0 12px">Shiva Swarodaya · daily digest</h2>' +
+    '<h3 style="margin:18px 0 6px">To do (' + todo.length + ')</h3>' +
+    (todo.length ? '<ol style="padding-left:20px;margin:0">' + li(todo) + '</ol>' : '<p style="margin:0">Nothing needs attention today.</p>') +
+    '<h3 style="margin:18px 0 6px">Last 24 hours</h3><ul style="padding-left:20px;margin:0">' + li(fresh.map((f) => f[0] + ': <b>' + f[1] + '</b>')) + '</ul>' +
+    '<h3 style="margin:18px 0 6px">Meet your Swara</h3><p style="margin:0">' + active.length + ' students active. By last lesson sent: ' +
+      onDay.map((n, d) => 'Day ' + d + ' ' + n).join(' · ') + '</p>' +
+    '<h3 style="margin:18px 0 6px">Email</h3><p style="margin:0">Sending through ' + esc((P.getProperty('SEND_VIA') || 'gmail')) +
+      (quota !== '' ? '. Emails left today: ' + quota : '') + '. Calendar rows on the site: ' + shown.length + '.</p>' +
+    '<p style="margin:24px 0 0;font-size:12px;color:#6A5A52">Sent by the student register script every morning. To stop it, set the script property DIGEST to off.</p></div>';
+  const count = todo.length;
+  MailApp.sendEmail({ to, subject: 'Shiva Swarodaya · daily digest · ' + (count ? count + ' to do' : 'nothing to do') + ' · ' + Utilities.formatDate(new Date(), TZ, 'd MMM'), htmlBody: html,
+    body: 'To do: ' + count + '\n' + todo.join('\n').replace(/<[^>]+>/g, '') });
+}
+
 // ---------------------------------------------------------------- unsubscribe
 function unsubscribePage_(code) {
   code = String(code).toLowerCase();
@@ -350,9 +412,10 @@ function setup() {
       ['', 'Every Sunday, 7 pm IST', 'Weekly practice session, batch 1', 'Practice session', 'Online', '', 'For enrolled members; the Zoom link is sent by email', 'No'],
       ['', 'Every Wednesday, 7 am IST', 'Weekly practice session, batch 2', 'Practice session', 'Online', '', 'For enrolled members; the Zoom link is sent by email', 'No']]);
   }
-  ScriptApp.getProjectTriggers().forEach((t) => { if (['dailyCleanup', 'sendDailyLessons'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.getProjectTriggers().forEach((t) => { if (['dailyCleanup', 'sendDailyLessons', 'dailyDigest'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('sendDailyLessons').timeBased().everyDays(1).atHour(6).inTimezone(TZ).create();
   ScriptApp.newTrigger('dailyCleanup').timeBased().everyDays(1).atHour(3).inTimezone(TZ).create();
+  ScriptApp.newTrigger('dailyDigest').timeBased().everyDays(1).atHour(8).inTimezone(TZ).create();
 }
 
 // ---------------------------------------------------------------- helpers

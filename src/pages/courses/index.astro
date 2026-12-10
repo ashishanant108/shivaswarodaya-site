@@ -51,10 +51,10 @@ const courses = [
 ];
 
 const steps = [
-  { n: 'I', title: 'Meet your Swara', text: 'Learn to notice the flow of breath and what the tradition says about it.' },
-  { n: 'II', title: 'Foundation course', text: 'Study the teaching of the Shiva Swarodaya and begin guided practice.' },
-  { n: 'III', title: 'Practice sessions', text: 'Weekly guided practice on Zoom, open after the foundation course or the book Swara Vigyaan.' },
-  { n: 'IV', title: 'Annual retreat', text: 'The one stage taught in person, open after six months of practice sessions.' },
+  { n: 'I', id: 'stage-1', title: 'Meet your Swara', text: 'Learn to notice the flow of breath and what the tradition says about it.' },
+  { n: 'II', id: 'stage-2', title: 'Foundation course', text: 'Study the teaching of the Shiva Swarodaya and begin guided practice.' },
+  { n: 'III', id: 'stage-3', title: 'Practice sessions', text: 'Weekly guided practice on Zoom, open after the foundation course or the book Swara Vigyaan.' },
+  { n: 'IV', id: 'stage-4', title: 'Annual retreat', text: 'The one stage taught in person, open after six months of practice sessions.' },
 ];
 ---
 <Base title="Courses" description="Courses in Swara Yoga with Ma Shakti Devpriya: the free seven-day course Meet your Swara, the foundation course, weekly practice sessions and the annual retreat." ogImage="/og/courses.jpg">
@@ -64,15 +64,17 @@ const steps = [
     lede="Swara Yoga is learned step by step, under a teacher's guidance. Begin with the free seven-day course, then continue your journey."
   />
 
-  <section class="section">
+  <section class="section band path-band">
     <div class="container">
       <p class="eyebrow">How the study unfolds</p>
       <h2 class="path-h">One path, in four stages</h2>
+      <p class="path-lede">Each stage opens the next. Everyone begins with the free course.</p>
       <ol class="path">
-        {steps.map((st) => (
-          <li>
+        {steps.map((st, i) => (
+          <li class:list={[{ first: i === 0 }]}>
             <span class="num" aria-hidden="true">{st.n}</span>
-            <h3>{st.title}</h3>
+            {i === 0 && <span class="start">Start here</span>}
+            <h3><a href={`#${st.id}`}>{st.title}</a></h3>
             <p>{st.text}</p>
           </li>
         ))}
@@ -84,7 +86,7 @@ const steps = [
     <div class="container">
       <ul class="cards">
         {courses.map((c) => (
-          <li class:list={['card', c.tone]}>
+          <li class:list={['card', c.tone]} id={`stage-${['I','II','III','IV'].indexOf(c.stage) + 1}`}>
             <p class="stage"><span>Stage {c.stage}</span> · {c.eyebrow}</p>
             <h2><a href={u(c.href)}>{c.title}</a></h2>
             <p class="text">{c.text}</p>
@@ -101,14 +103,18 @@ const steps = [
 </Base>
 
 <style>
-  .path-h { margin-bottom: 0; }
-  .path { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; }
-  .path::before { content: ''; position: absolute; left: 22px; right: calc(25% - 2px); top: 22px; height: 1px; background: var(--gold); }
+  .path-h { margin-bottom: 6px; }
+  .path-lede { margin: 0; color: #E9D9BD; }
+  .path { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; position: relative; }
+  .path::before { content: ''; position: absolute; left: 28px; right: calc(25% - 4px); top: 28px; height: 2px; background: linear-gradient(90deg, var(--gold-light), rgba(226, 198, 142, .45)); }
   .path li { position: relative; padding-right: 8px; }
-  .path .num { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--paper, var(--stone)); border: 1px solid var(--gold-line); font: 400 16px/1 var(--font-display); color: var(--kumkum); margin-bottom: 14px; }
-  .path li:first-child .num { background: var(--kumkum); border-color: var(--kumkum); color: #FFF6E6; }
-  .path h3 { margin-bottom: 6px; }
-  .path p { margin: 0; color: var(--muted); font-size: 16px; }
+  .path .num { position: relative; display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--maroon); border: 2px solid var(--gold-light); font: 400 20px/1 var(--font-display); color: var(--gold-light); margin-bottom: 16px; }
+  .path li.first .num { background: var(--gold-light); color: var(--maroon); box-shadow: 0 0 0 6px rgba(226, 198, 142, .22); }
+  .start { position: absolute; left: 70px; top: 16px; font: 500 11px/1 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--maroon); background: var(--gold-light); border-radius: 999px; padding: 6px 10px; }
+  .path h3 { margin-bottom: 6px; font-size: clamp(21px, 2.2vw, 25px); }
+  .path h3 a { color: #FFF6E6; text-decoration: none; }
+  .path h3 a:hover { text-decoration: underline; text-decoration-color: var(--gold-light); }
+  .path p { margin: 0; color: #E9D9BD; font-size: 16px; }
 
   .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
   .card { display: flex; flex-direction: column; background: var(--stone); border: 1px solid var(--rule); border-top: 3px solid var(--gold); border-radius: 14px; padding: 24px 28px 28px; }
@@ -127,9 +133,10 @@ const steps = [
   .note { margin-top: 28px; max-width: var(--measure); font-size: 16px; color: var(--ink); border-left: 2px solid var(--gold); padding-left: 16px; }
 
   @media (max-width: 860px) {
-    .path { grid-template-columns: 1fr; gap: 20px; }
-    .path::before { left: 22px; right: auto; top: 22px; bottom: 22px; width: 1px; height: auto; }
-    .path li { padding-left: 64px; }
+    .path { grid-template-columns: 1fr; gap: 22px; }
+    .path::before { left: 27px; right: auto; top: 28px; bottom: 28px; width: 2px; height: auto; background: linear-gradient(180deg, var(--gold-light), rgba(226, 198, 142, .45)); }
+    .path li { padding-left: 76px; min-height: 56px; }
+    .start { position: static; display: inline-block; margin-bottom: 8px; }
     .path .num { position: absolute; left: 0; top: 0; }
     .cards { grid-template-columns: 1fr; }
     .card .btn { align-self: stretch; }

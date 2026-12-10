@@ -102,7 +102,7 @@ const faqs = [
           <p class="eyebrow">Join</p>
           <h2>Register for the free course</h2>
           <p>Registration takes a minute. The welcome session (Day 0) arrives by email straight away, and then each morning an email with the link to that day’s lesson, for seven days.</p>
-          <p class="small-print">Your details are kept in our own student register and used only for the course and occasional news. Our email service, Brevo, receives only your first name and email address. You can unsubscribe at any time.</p>
+          <p class="small-print">Your details are kept in our own student register and used only for the course and occasional news. You can unsubscribe at any time.</p>
         </div>
         <form class="signup" id="signup-form" data-endpoint={formEndpoint} novalidate>
           <input type="hidden" name="form" value="register" />
@@ -130,6 +130,17 @@ const faqs = [
           <button type="submit" class="btn btn-primary">Register for the free course</button>
           <p id="su-status" class="status" role="status" aria-live="polite"></p>
         </form>
+        <div class="done" id="su-done" tabindex="-1" hidden>
+          <p class="done-mark" aria-hidden="true">✓</p>
+          <h3>Thank you. You are registered.</h3>
+          <p class="done-lead">Your <strong>Day 0 welcome email</strong> is on its way from <strong>swarodayashiva@gmail.com</strong>.</p>
+          <ol>
+            <li>Look for it in the next few minutes.</li>
+            <li>Not there? Check your <strong>spam</strong> or <strong>promotions</strong> folder, and mark it “not spam” so the daily lessons reach you.</li>
+            <li>Day 1 arrives tomorrow morning at 6 am (India time).</li>
+          </ol>
+          <p class="done-help">Nothing after an hour? <a href={`${u('/contact')}?topic=${encodeURIComponent('Meet your Swara (free course)')}#contact-form`}>Write to us</a> and we will sort it out.</p>
+        </div>
       </div>
     </section>
 
@@ -151,7 +162,7 @@ const faqs = [
 
 <script>
   // Sends the registration to the Google Sheet (formEndpoint in src/data/site.ts),
-  // which passes it to Brevo for the course emails. Without an endpoint it only shows a preview message.
+  // where the script sends the course emails. Without an endpoint it only shows a preview message.
   const form = document.getElementById('signup-form') as HTMLFormElement | null;
   const status = document.getElementById('su-status');
   const say = (t: string) => { if (status) status.textContent = t; };
@@ -170,8 +181,10 @@ const faqs = [
     try {
       const data = new URLSearchParams(new FormData(form) as any); data.set('page', location.pathname);
       await fetch(url, { method: 'POST', mode: 'no-cors', body: data });
-      form.reset();
-      say('Thank you. Your Day 0 welcome email is on its way. If it has not arrived in a few minutes, please look in your spam or promotions folder. If nothing arrives within an hour, write to us through the Contact page.');
+      form.reset(); say('');
+      const done = document.getElementById('su-done');
+      if (done) { form.hidden = true; done.hidden = false; done.focus(); done.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      else say('Thank you. Your Day 0 welcome email is on its way.');
     } catch {
       say('Sorry, that did not go through. Please check your connection and try again.');
     } finally { if (button) button.disabled = false; }
@@ -209,6 +222,15 @@ const faqs = [
   .consent input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--kumkum); }
   .signup .btn { justify-self: start; border: 0; cursor: pointer; }
   .status { margin: 0; min-height: 1.4em; font: 400 14px/1.4 var(--font-ui); color: var(--kumkum); }
+  .signup[hidden] { display: none; }
+  .done { grid-column: 2; grid-row: 1; background: #FFFDF8; color: #2B1D1A; border: 2px solid var(--gold); border-radius: 14px; padding: 28px; box-shadow: 0 18px 36px -20px rgba(0, 0, 0, .5); }
+  .done:focus { outline: none; }
+  .done-mark { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 0 14px; border-radius: 50%; background: #2F6B3A; color: #fff; font: 600 24px/1 var(--font-ui); }
+  .done h3 { margin: 0 0 10px; color: #2B1D1A; font-size: clamp(22px, 2.4vw, 26px); }
+  .done-lead { margin: 0 0 12px; font-size: 17px; color: #2B1D1A; }
+  .done ol { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 6px; font-size: 16px; color: #4A3A33; }
+  .done-help { margin: 0; padding-top: 12px; border-top: 1px solid #E6D9C2; font: 400 15px/1.5 var(--font-ui); color: #4A3A33; }
+  .done-help a { color: #7A1414; }
 
   .faq details { border-bottom: 1px solid var(--rule); padding: 4px 0; }
   .faq summary { cursor: pointer; padding: 14px 0; font: 400 19px/1.35 var(--font-display); color: var(--ink); list-style-position: outside; }
@@ -219,6 +241,7 @@ const faqs = [
 
   @media (max-width: 820px) {
     .intro, .two { grid-template-columns: 1fr; }
+    .done { grid-column: auto; grid-row: auto; }
     .days { grid-template-columns: 1fr; }
     .signup .btn { justify-self: stretch; }
   }
