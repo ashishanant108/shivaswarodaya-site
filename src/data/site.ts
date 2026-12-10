@@ -35,9 +35,9 @@ export const experiences: { quote: string; name: string; place?: string }[] = []
 
 // Registration and contact forms (Tracker A-95). Paste the Web app URL of the
 // Google Apps Script here (tools/google-apps-script/SETUP.md). Registrations are
-// saved in Ma's Google Sheet and passed to Brevo for the course emails.
+// saved in the Google Sheet (swarodayashiva@gmail.com); the script sends the course emails.
 // Until it is filled in, the forms show a preview message and nothing is sent.
-export const formEndpoint = '';
+export const formEndpoint = 'https://script.google.com/macros/s/AKfycbxeQyF_M-MsQ7E8AqSZjJJ1nI5Pmt1pyiPJI09BwdDR1dERERXxwVuWbqg-cLWO1JLZ6w/exec';
 
 // Books by Ma Shakti Devpriya and Acharya Agyaatadarshan Anand Nath (Books page and Home).
 // cover: a file in public/images/books/ ('' = a designed placeholder cover); link: '' while not yet available.
