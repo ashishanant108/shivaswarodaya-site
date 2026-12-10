@@ -33,7 +33,13 @@ After changing the script later:
 2. Run **setup** once more. It keeps all data and only adds what is new (for example the daily digest schedule).
 3. **Deploy → Manage deployments → pencil (Edit) → Version: New version → Deploy**, so the web app URL stays the same.
 
-**Daily digest.** Every morning at 8 am IST, NOTIFY_EMAIL receives one email: practice requests whose eligibility needs checking, Foundation registrations still waiting for a payment link, messages not yet marked *Replied*, gaps in the Lessons tab, an empty Calendar, plus the last 24 hours' counts and the emails left for the day. To stop it, add the script property `DIGEST` = `off`.
+**Daily digest.** Every morning at 8 am IST the script checks the register and emails NOTIFY_EMAIL **only when there is something to report**. The subject says which:
+- `ERROR: 1 problem · …`: an email failed, the daily sending limit was reached, or a form could not be saved. The details are at the top of the email.
+- `Action needed: 3 · …`: practice requests to check, Foundation students waiting for a payment link, messages not yet marked *Replied*. These repeat each morning until they are dealt with.
+- `No action needed · 4 new · …`: new registrations, messages or unsubscribes, nothing to do.
+- On quiet days nothing is sent, except on Mondays: `No action needed · all quiet this week`, so you know it is still running.
+
+Setup reminders (Lessons tab gaps, an empty Calendar) are listed in the email but never trigger one on their own. To stop the digest, add the script property `DIGEST` = `off`. Google also emails the account directly if a scheduled run fails.
 
 ## 2. The Lessons tab (Ma's team)
 

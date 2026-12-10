@@ -65,7 +65,7 @@ function doPost(e) {
     if (p.form === 'foundation') return enrol_('foundation', p);
     if (p.form === 'practice') return enrol_('practice', p);
     return enrol_('mys', p);
-  } catch (err) { console.error(err); return json_({ ok: false }); }
+  } catch (err) { console.error(err); logError_('Form (' + (p.form || 'register') + '): ' + err); return json_({ ok: false }); }
 }
 
 /** GET ?lesson=3&t=CODE  → lesson details for the website's lesson page, and ticks attendance.
@@ -76,7 +76,7 @@ function doGet(e) {
     if (p.unsub) return unsubscribePage_(p.unsub);
     if (p.lesson !== undefined) return json_(lesson_(Number(p.lesson), p.t || ''));
     if (p.calendar !== undefined) return json_(calendar_());
-  } catch (err) { console.error(err); }
+  } catch (err) { console.error(err); logError_('Website request: ' + err); }
   return json_({ ok: false });
 }
 
@@ -210,7 +210,7 @@ function sendDailyLessons() {
     if (!sendLesson_(sh, i + 1, next)) continue;
     sh.getRange(i + 1, COL.lastSent).setValue(next);
     if (next === DAYS - 1) sh.getRange(i + 1, COL.status, 1, 2).setValues([['Completed', now_()]]);
-    if (++sent >= dailyLimit_()) break;                                           // stay inside the sending quota
+    if (++sent >= dailyLimit_()) { logError_('Daily email limit reached (' + sent + ' sent); the remaining lessons go out tomorrow.'); break; }   // stay inside the sending quota
   }
 }
 
@@ -267,14 +267,14 @@ function send_(to, name, subject, html, text) {
         headers: { 'api-key': P.getProperty('BREVO_API_KEY'), accept: 'application/json' },
         payload: JSON.stringify({ sender: { email: from, name: fromName }, to: [{ email: to, name }], subject, htmlContent: html, textContent: text }),
       });
-      if (res.getResponseCode() >= 300) { console.error('Brevo ' + res.getResponseCode() + ': ' + res.getContentText()); return false; }
+      if (res.getResponseCode() >= 300) { console.error('Brevo ' + res.getResponseCode() + ': ' + res.getContentText()); logError_('Brevo refused an email to ' + to + ' (' + res.getResponseCode() + ')'); return false; }
       return true;
     }
     const opts = { htmlBody: html, name: fromName };
     if (from.toLowerCase() !== Session.getEffectiveUser().getEmail().toLowerCase()) opts.from = from;   // a Gmail "Send mail as" address
     GmailApp.sendEmail(to, subject, text, opts);
     return true;
-  } catch (err) { console.error(err); return false; }
+  } catch (err) { console.error(err); logError_('Email to ' + to + ' not sent: ' + err); return false; }
 }
 function dailyLimit_() {
   const via = (PropertiesService.getScriptProperties().getProperty('SEND_VIA') || 'gmail').toLowerCase();
@@ -285,9 +285,21 @@ function notify_(subject, body, replyTo) {
   if (to) MailApp.sendEmail({ to, subject, body, replyTo: replyTo || undefined });
 }
 
+// ---------------------------------------------------------------- error log (read and cleared by the digest)
+function logError_(m) {
+  try {
+    const P = PropertiesService.getScriptProperties();
+    const list = JSON.parse(P.getProperty('ERRORS') || '[]');
+    list.push({ t: now_(), m: String(m).slice(0, 300) });
+    P.setProperty('ERRORS', JSON.stringify(list.slice(-30)));
+  } catch (e) { console.error(e); }
+}
+
 // ---------------------------------------------------------------- daily digest
-// One email a day (8 am IST) to NOTIFY_EMAIL: what is new in the last 24 hours and what
-// needs someone to act. Set the script property DIGEST = off to stop it.
+// Runs every morning (8 am IST). Emails NOTIFY_EMAIL only when something needs action,
+// something new came in, or something went wrong; the subject says which. On quiet days
+// nothing is sent, except a short "all quiet" note on Mondays so silence is never a mystery.
+// Set the script property DIGEST = off to stop it.
 function dailyDigest() {
   const P = PropertiesService.getScriptProperties();
   const to = P.getProperty('NOTIFY_EMAIL');
@@ -320,13 +332,19 @@ function dailyDigest() {
     .forEach((r) => todo.push('Foundation course: send the payment link to ' + esc(r[1]) + ' (' + esc(r[2]) + '), registered ' + esc(day(r[0]))));
   msg.filter((r) => !String(r[5] || '').trim())
     .forEach((r) => todo.push('Reply to ' + esc(r[1]) + ' (' + esc(r[2]) + ') about "' + esc(r[3]) + '", received ' + esc(day(r[0])) + '. Write Yes in Replied when done.'));
+  const setup = [];                                                               // reminders, not actions
   const lessonRows = les.filter((r) => r[0] !== '' && r[0] !== null);
   const noVideo = lessonRows.filter((r) => !String(r[3] || '').trim()).map((r) => r[0]);
   const placeholder = lessonRows.filter((r) => /\[.*\]/.test(String(r[2]) + String(r[4]))).map((r) => r[0]);
-  if (noVideo.length) todo.push('Lessons tab: no video link yet for Day ' + noVideo.join(', '));
-  if (placeholder.length) todo.push('Lessons tab: placeholder text still in Day ' + placeholder.join(', '));
+  if (noVideo.length) setup.push('Lessons tab: no video link yet for Day ' + noVideo.join(', '));
+  if (placeholder.length) setup.push('Lessons tab: placeholder text still in Day ' + placeholder.join(', '));
   const shown = cal.filter((r) => r[2] && !/^no$/i.test(String(r[7]).trim()));
-  if (!shown.length) todo.push('Calendar tab: no rows are shown on the site yet');
+  if (!shown.length) setup.push('Calendar tab: no rows are shown on the site yet');
+
+  const errors = JSON.parse(P.getProperty('ERRORS') || '[]');
+  const newCount = fresh.reduce((n, f) => n + f[1], 0);
+  const monday = Utilities.formatDate(new Date(), TZ, 'u') === '1';
+  if (!errors.length && !todo.length && !newCount && !monday) return;          // quiet day: no email
 
   let quota = '';
   try { quota = MailApp.getRemainingDailyQuota(); } catch (e) { /* not available */ }
@@ -334,17 +352,27 @@ function dailyDigest() {
   const li = (a) => a.map((x) => '<li style="margin:0 0 6px">' + x + '</li>').join('');
   const html = '<div style="max-width:620px;font:15px/1.55 Arial,sans-serif;color:#2B1D1A">' +
     '<h2 style="font:20px Georgia,serif;margin:0 0 12px">Shiva Swarodaya · daily digest</h2>' +
-    '<h3 style="margin:18px 0 6px">To do (' + todo.length + ')</h3>' +
-    (todo.length ? '<ol style="padding-left:20px;margin:0">' + li(todo) + '</ol>' : '<p style="margin:0">Nothing needs attention today.</p>') +
+    (errors.length ? '<h3 style="margin:18px 0 6px;color:#9B1C1C">Errors (' + errors.length + ')</h3><ul style="padding-left:20px;margin:0">' +
+      li(errors.map((e) => esc(e.t) + ': ' + esc(e.m))) + '</ul>' : '') +
+    '<h3 style="margin:18px 0 6px">Action needed (' + todo.length + ')</h3>' +
+    (todo.length ? '<ol style="padding-left:20px;margin:0">' + li(todo) + '</ol>' : '<p style="margin:0">No action needed.</p>') +
     '<h3 style="margin:18px 0 6px">Last 24 hours</h3><ul style="padding-left:20px;margin:0">' + li(fresh.map((f) => f[0] + ': <b>' + f[1] + '</b>')) + '</ul>' +
     '<h3 style="margin:18px 0 6px">Meet your Swara</h3><p style="margin:0">' + active.length + ' students active. By last lesson sent: ' +
       onDay.map((n, d) => 'Day ' + d + ' ' + n).join(' · ') + '</p>' +
+    (setup.length ? '<h3 style="margin:18px 0 6px">Setup reminders</h3><ul style="padding-left:20px;margin:0">' + li(setup.map(esc)) + '</ul>' : '') +
     '<h3 style="margin:18px 0 6px">Email</h3><p style="margin:0">Sending through ' + esc((P.getProperty('SEND_VIA') || 'gmail')) +
       (quota !== '' ? '. Emails left today: ' + quota : '') + '. Calendar rows on the site: ' + shown.length + '.</p>' +
     '<p style="margin:24px 0 0;font-size:12px;color:#6A5A52">Sent by the student register script every morning. To stop it, set the script property DIGEST to off.</p></div>';
-  const count = todo.length;
-  MailApp.sendEmail({ to, subject: 'Shiva Swarodaya · daily digest · ' + (count ? count + ' to do' : 'nothing to do') + ' · ' + Utilities.formatDate(new Date(), TZ, 'd MMM'), htmlBody: html,
-    body: 'To do: ' + count + '\n' + todo.join('\n').replace(/<[^>]+>/g, '') });
+  const date = Utilities.formatDate(new Date(), TZ, 'd MMM');
+  const parts = [];
+  if (errors.length) parts.push('ERROR: ' + errors.length + (errors.length > 1 ? ' problems' : ' problem'));
+  parts.push(todo.length ? 'Action needed: ' + todo.length : 'No action needed');
+  if (newCount) parts.push(newCount + ' new');
+  else if (!errors.length && !todo.length) parts.push('all quiet this week');
+  const subject = parts.join(' · ') + ' · Shiva Swarodaya · ' + date;
+  MailApp.sendEmail({ to, subject, htmlBody: html,
+    body: subject + '\n\n' + errors.map((e) => 'Error ' + e.t + ': ' + e.m).concat(todo).join('\n').replace(/<[^>]+>/g, '') });
+  if (errors.length) P.deleteProperty('ERRORS');
 }
 
 // ---------------------------------------------------------------- unsubscribe
