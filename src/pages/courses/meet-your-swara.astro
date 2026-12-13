@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import { formEndpoint } from '../../data/site';
 
-// Draft outline for Ma's review. Day 0 arrives by email on registration, then one lesson a day for seven days.
+// Day 0 arrives by email on registration; each later lesson the morning after the previous one is opened.
 const days = [
   { n: 0, title: 'Welcome', text: 'Sent the moment you register: what the course is, how the days will run, and how to keep the daily tracker.', practice: 'Watch the introduction and keep your tracker ready.' },
   { n: 1, title: 'The breath you already have', text: 'Sit comfortably and watch the breath without changing it. Before anything else, we learn simply to notice.', practice: 'Five minutes of quiet observation, morning and evening.' },
@@ -20,6 +20,7 @@ const faqs = [
   { q: 'Do I need any experience of yoga?', a: 'No. The course starts from the very beginning. If you already practise yoga or pranayama, you will find that Swara Yoga looks at the breath in a different way.' },
   { q: 'Is it really free?', a: 'Yes. There is nothing to pay and no card is needed. You register with your name, email address and city, and the lessons arrive by email.' },
   { q: 'How much time does it take?', a: 'About ten minutes a day: a short video and a few minutes of quiet practice.' },
+  { q: 'What if I miss a day?', a: 'Nothing is lost. Each lesson arrives the morning after you open the previous one, so the course waits for you. If a lesson stays unopened for two days, we send one gentle reminder.' },
   { q: 'Are the practices safe?', a: 'The course uses only observation of your natural breath. There is no breath holding and no forceful breathing. If you have a respiratory or other health condition, check with your doctor before starting any new practice.' },
   { q: 'What happens after the seven days?', a: 'If you would like to continue, the online foundation course takes the study further in a structured way. There is no obligation.' },
 ];
@@ -50,7 +51,7 @@ const faqs = [
         <dl class="facts">
           <div><dt>Length</dt><dd>7 days, 8 sessions</dd></div>
           <div><dt>Each day</dt><dd>About 10 minutes</dd></div>
-          <div><dt>Format</dt><dd>Pre-recorded video, a link by email each morning</dd></div>
+          <div><dt>Format</dt><dd>Pre-recorded video, a link by email for each day</dd></div>
           <div><dt>Includes</dt><dd>Daily tracker, guided meditation</dd></div>
           <div><dt>Level</dt><dd>Beginner friendly</dd></div>
           <div><dt>Teacher</dt><dd>Ma Shakti Devpriya</dd></div>
@@ -75,7 +76,6 @@ const faqs = [
             </li>
           ))}
         </ol>
-        <p class="draft-note" style="margin-top: 24px">Draft outline for Ma's review. Day titles and content to be confirmed before recording.</p>
       </div>
     </section>
 
@@ -101,7 +101,7 @@ const faqs = [
         <div class="prose">
           <p class="eyebrow">Join</p>
           <h2>Register for the free course</h2>
-          <p>Registration takes a minute. The welcome session (Day 0) arrives by email straight away, and then each morning an email with the link to that day’s lesson, for seven days.</p>
+          <p>Registration takes a minute. The welcome session (Day 0) arrives by email straight away, and then, the morning after you open each lesson, an email with the link to the next one, for seven days.</p>
           <p class="small-print">Your details are kept in our own student register and used only for the course and occasional news. You can unsubscribe at any time.</p>
         </div>
         <form class="signup" id="signup-form" data-endpoint={formEndpoint} novalidate>
@@ -136,8 +136,8 @@ const faqs = [
           <p class="done-lead">Your <strong>Day 0 welcome email</strong> is on its way from <strong>swarodayashiva@gmail.com</strong>.</p>
           <ol>
             <li>Look for it in the next few minutes.</li>
-            <li>Not there? Check your <strong>spam</strong> or <strong>promotions</strong> folder, and mark it “not spam” so the daily lessons reach you.</li>
-            <li>Day 1 arrives tomorrow morning at 6 am (India time).</li>
+            <li>Not there? Check your <strong>spam</strong> or <strong>promotions</strong> folder, and mark it “not spam” so the next lessons reach you.</li>
+            <li>Open the Day 0 lesson. Day 1 then arrives the next morning at 6 am (India time), and so on.</li>
           </ol>
           <p class="done-help">Nothing after an hour? <a href={`${u('/contact')}?topic=${encodeURIComponent('Meet your Swara (free course)')}#contact-form`}>Write to us</a> and we will sort it out.</p>
         </div>

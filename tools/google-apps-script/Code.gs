@@ -38,7 +38,8 @@ const DAYS = 8;                                                                /
 
 const H = {
   mys: ['Registered (IST)', 'Name', 'Email', 'City', 'WhatsApp', 'Consent', 'Consent version', 'Code',
-        'Status', 'Status updated', 'Last day sent', 'Day 0', 'Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'],
+        'Status', 'Status updated', 'Last day sent', 'Day 0', 'Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7',
+        'Last sent on (IST)', 'Reminder sent for day'],
   lessons: ['Day', 'Subject', 'Message', 'YouTube link', 'Practice'],
   foundation: ['Registered (IST)', 'Name', 'Email', 'City', 'WhatsApp', 'Consent', 'Consent version', 'Code',
                'Status', 'Status updated', 'Payment', 'Amount (₹)', 'Payment reference', 'Batch', 'Session 1', 'Session 2', 'Completed'],
@@ -54,7 +55,8 @@ const H = {
 const TAB = { mys: 'Meet your Swara', lessons: 'Lessons', foundation: 'Foundation course', practice: 'Practice sessions',
               codes: 'Book codes', attendance: 'Attendance', messages: 'Messages', unsub: 'Unsubscribed',
               calendar: 'Calendar' };
-const COL = { email: 3, code: 8, status: 9, statusAt: 10, lastSent: 11, day0: 12 };          // shared by the student tabs
+const COL = { email: 3, code: 8, status: 9, statusAt: 10, lastSent: 11, day0: 12, sentOn: 20, reminded: 21 };   // shared by the student tabs (sentOn, reminded: Meet your Swara only)
+const REMIND_AFTER_DAYS = 2;                                                    // unopened lesson: one reminder after this many mornings
 
 // ---------------------------------------------------------------- web entry points
 function doPost(e) {
@@ -118,7 +120,7 @@ function enrol_(kind, p) {
     const base = [now_(), name, email, keep(clean_(p.city), 3), keep(clean_(p.whatsapp), 4), 'Yes', CONSENT_VERSION, code, status, now_()];
     if (kind === 'mys') {
       sh.getRange(row, 1, 1, base.length + 1).setValues([base.concat(['-'])]);
-      if (!isNew) sh.getRange(row, COL.day0, 1, DAYS).clearContent();             // a fresh start
+      if (!isNew) sh.getRange(row, COL.day0, 1, DAYS + 2).clearContent();         // a fresh start
     } else if (kind === 'foundation') {
       sh.getRange(row, 1, 1, base.length + 2).setValues([base.concat([prev[10] === 'Paid' ? 'Paid' : 'Pending', 1500])]);
     } else {
@@ -129,7 +131,7 @@ function enrol_(kind, p) {
   } finally { lock.releaseLock(); }
 
   if (kind === 'mys') {
-    if (sendLesson_(sh, row, 0)) sh.getRange(row, COL.lastSent).setValue(0);
+    if (sendLesson_(sh, row, 0)) { sh.getRange(row, COL.lastSent).setValue(0); sh.getRange(row, COL.sentOn).setValue(now_()); }
   } else {
     const r = sh.getRange(row, 1, 1, H[kind].length).getValues()[0];
     sendAck_(kind, r);
@@ -193,7 +195,12 @@ function lessons_() {
   return out;
 }
 
-/** Runs every morning: sends each active student the next day's lesson. */
+/**
+ * Runs every morning. A student gets the next lesson only after opening the previous one
+ * (the lesson page records the opening). If a lesson stays unopened for REMIND_AFTER_DAYS
+ * mornings, one reminder with the same link is sent; after that the course simply waits.
+ * Never more than one email per student per morning.
+ */
 function sendDailyLessons() {
   const sh = sheet_(TAB.mys, H.mys);
   const rows = sh.getDataRange().getValues();
@@ -202,21 +209,40 @@ function sendDailyLessons() {
   for (let i = 1; i < rows.length; i++) {
     const r = rows[i];
     if (r[COL.status - 1] !== 'Active') continue;
-    const start = dayNo_(parse_(r[0]));
-    const due = Math.min(today - start, DAYS - 1);
-    const last = r[COL.lastSent - 1] === '-' || r[COL.lastSent - 1] === '' ? -1 : Number(r[COL.lastSent - 1]);
-    if (due <= last) continue;
-    const next = last + 1;                                                        // one lesson a day, never two
-    if (!sendLesson_(sh, i + 1, next)) continue;
-    sh.getRange(i + 1, COL.lastSent).setValue(next);
-    if (next === DAYS - 1) sh.getRange(i + 1, COL.status, 1, 2).setValues([['Completed', now_()]]);
-    if (++sent >= dailyLimit_()) { logError_('Daily email limit reached (' + sent + ' sent); the remaining lessons go out tomorrow.'); break; }   // stay inside the sending quota
+    const lastRaw = r[COL.lastSent - 1];
+    const last = lastRaw === '-' || lastRaw === '' ? -1 : Number(lastRaw);
+    const sentOn = parse_(r[COL.sentOn - 1]);
+    const sentDay = sentOn ? dayNo_(sentOn) : (last <= 0 ? dayNo_(parse_(r[0])) : today - 1);   // older rows without the date
+    if (sentDay >= today) continue;                                               // nothing twice in a day
+    let ok;
+    if (last < 0) {                                                               // Day 0 never went out: send it now
+      ok = sendLesson_(sh, i + 1, 0);
+      if (ok) sh.getRange(i + 1, COL.lastSent).setValue(0);
+    } else if (String(r[COL.day0 - 1 + last] || '').trim()) {                     // previous lesson opened: next one
+      const next = last + 1;
+      if (next > DAYS - 1) continue;
+      ok = sendLesson_(sh, i + 1, next);
+      if (ok) {
+        sh.getRange(i + 1, COL.lastSent).setValue(next);
+        if (next === DAYS - 1) sh.getRange(i + 1, COL.status, 1, 2).setValues([['Completed', now_()]]);
+      }
+    } else if (today - sentDay >= REMIND_AFTER_DAYS && String(r[COL.reminded - 1]) !== String(last)) {
+      ok = sendLesson_(sh, i + 1, last, true);                                    // one gentle reminder
+      if (ok) sh.getRange(i + 1, COL.reminded).setValue(last);
+      if (ok) { if (++sent >= dailyLimit_()) { logError_('Daily email limit reached (' + sent + ' sent); the remaining lessons go out tomorrow.'); break; } }
+      continue;                                                                   // a reminder does not reset the waiting date
+    } else continue;                                                              // waiting for the student
+    if (ok) sh.getRange(i + 1, COL.sentOn).setValue(now_());
+    if (ok && ++sent >= dailyLimit_()) { logError_('Daily email limit reached (' + sent + ' sent); the remaining lessons go out tomorrow.'); break; }   // stay inside the sending quota
   }
 }
 
-function sendLesson_(sh, row, day) {
+function sendLesson_(sh, row, day, reminder) {
   const v = sh.getRange(row, 1, 1, H.mys.length).getValues()[0];
-  const L = lessons_()[day]; if (!L) return false;
+  const L0 = lessons_()[day]; if (!L0) return false;
+  const L = reminder
+    ? { subject: 'Reminder: ' + L0.subject, message: 'Your Day ' + day + ' lesson is still waiting for you. There is no hurry: open it whenever you can give it ten quiet minutes, and the next day will follow the morning after.\n\n' + L0.message }
+    : L0;
   const first = String(v[1]).split(' ')[0];
   const link = site_() + '/learn/?d=' + day + '&t=' + v[COL.code - 1];
   const unsub = ScriptApp.getService().getUrl() + '?unsub=' + v[COL.code - 1];
@@ -323,6 +349,7 @@ function dailyDigest() {
   ];
   const active = mys.filter((r) => r[COL.status - 1] === 'Active');
   const onDay = [0, 1, 2, 3, 4, 5, 6, 7].map((d) => active.filter((r) => String(r[COL.lastSent - 1]) === String(d)).length);
+  const waiting = active.filter((r) => { const l = Number(r[COL.lastSent - 1]); return r[COL.lastSent - 1] !== '-' && r[COL.lastSent - 1] !== '' && !String(r[COL.day0 - 1 + l] || '').trim(); }).length;
 
   // what needs action
   const todo = [];
@@ -358,7 +385,7 @@ function dailyDigest() {
     (todo.length ? '<ol style="padding-left:20px;margin:0">' + li(todo) + '</ol>' : '<p style="margin:0">No action needed.</p>') +
     '<h3 style="margin:18px 0 6px">Last 24 hours</h3><ul style="padding-left:20px;margin:0">' + li(fresh.map((f) => f[0] + ': <b>' + f[1] + '</b>')) + '</ul>' +
     '<h3 style="margin:18px 0 6px">Meet your Swara</h3><p style="margin:0">' + active.length + ' students active. By last lesson sent: ' +
-      onDay.map((n, d) => 'Day ' + d + ' ' + n).join(' · ') + '</p>' +
+      onDay.map((n, d) => 'Day ' + d + ' ' + n).join(' · ') + '. ' + waiting + ' have not yet opened their latest lesson (the next one waits until they do).</p>' +
     (setup.length ? '<h3 style="margin:18px 0 6px">Setup reminders</h3><ul style="padding-left:20px;margin:0">' + li(setup.map(esc)) + '</ul>' : '') +
     '<h3 style="margin:18px 0 6px">Email</h3><p style="margin:0">Sending through ' + esc((P.getProperty('SEND_VIA') || 'gmail')) +
       (quota !== '' ? '. Emails left today: ' + quota : '') + '. Calendar rows on the site: ' + shown.length + '.</p>' +
@@ -427,7 +454,11 @@ function trimByDate_(tab, headers, maxAge) {
 // ---------------------------------------------------------------- one-time setup
 /** Run once by hand: creates the tabs, fills the Lessons template and schedules the daily jobs. */
 function setup() {
-  Object.keys(TAB).forEach((k) => sheet_(TAB[k], H[k]));
+  Object.keys(TAB).forEach((k) => {                                               // create tabs; add any new header columns
+    const sh = sheet_(TAB[k], H[k]);
+    const have = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].filter(String).length;
+    if (have < H[k].length) sh.getRange(1, have + 1, 1, H[k].length - have).setValues([H[k].slice(have)]).setFontWeight('bold');
+  });
   const les = sheet_(TAB.lessons, H.lessons);
   if (les.getLastRow() < 2) {
     const rows = [[0, 'Meet your Swara · Day 0: welcome', 'Welcome to Meet your Swara. Over the next seven days you will learn to observe your own breath in the way the Shiva Swarodaya describes. Begin with this short introduction.', '', 'Watch the introduction and keep your notebook or tracker ready.']];

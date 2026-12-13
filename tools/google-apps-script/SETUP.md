@@ -2,7 +2,8 @@
 
 ```
 Meet your Swara form ──► script ──► "Meet your Swara" tab ──► Day 0 email at once
-Every morning (6 am IST) ──► sendDailyLessons() ──► Day 1 … Day 7 emails, one a day
+Every morning (6 am IST) ──► sendDailyLessons() ──► the next lesson, only once the previous one was opened
+                                                   (one reminder after 2 unopened mornings, then it waits)
 Email link ──► website lesson page (/learn/?d=3&t=CODE) ──► script ticks "Day 3" + "Attendance" log
 Foundation / Practice forms ──► their own tabs ──► acknowledgement email (+ eligibility check for practice)
 Unsubscribe link in every email ──► script ──► status "Unsubscribed" + "Unsubscribed" tab

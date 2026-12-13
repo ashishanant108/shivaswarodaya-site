@@ -15,7 +15,7 @@ export const legal = {
   address: 'Shri Shaktipuram, Langha Forest Range, Binhar, Uttarakhand 248125, India',
   grievanceOfficer: 'the Privacy Contact, The Shakti Multiversity',   // name a person here when one is appointed
   courtsCity: 'Dehradun, Uttarakhand',
-  lastUpdated: '23 November 2026',
+  lastUpdated: '13 December 2026',
 };
 
 // "Complete Shiva Swarodaya" video series by Ma Shakti Devpriya.
